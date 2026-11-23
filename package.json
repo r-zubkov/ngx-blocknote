@@ -8,10 +8,12 @@
   },
   "scripts": {
     "ng": "ng",
-    "spike:render": "ng build render-spike && playwright test --config tests/render-spike/playwright.config.ts",
+    "spike:render": "npm run e2e -- --project=chromium",
     "format:check": "prettier --check \"*.json\" eslint.config.mjs \"{src,tests}/**/*.{ts,html,css,json}\"",
     "lint": "eslint src tests --max-warnings 0",
-    "typecheck": "ngc -p tsconfig.lib.json --noEmit && ngc -p tests/render-spike/tsconfig.app.json --noEmit && tsc -p tests/render-spike/tsconfig.node.json --noEmit",
+    "typecheck": "ngc -p tsconfig.lib.json --noEmit && ngc -p tests/render-spike/tsconfig.app.json --noEmit && tsc -p tests/tsconfig.json --noEmit",
+    "test": "vitest run --config tests/vitest.config.ts && ng build ngx-blocknote && node tests/run-clean-consumer.ts",
+    "e2e": "ng build render-spike && playwright test --config tests/render-spike/playwright.config.ts",
     "build": "ng build ngx-blocknote"
   },
   "peerDependencies": {
@@ -38,12 +40,15 @@
     "@eslint/js": "10.0.1",
     "@playwright/test": "1.65.1",
     "@types/node": "24.19.2",
+    "@vitest/browser-playwright": "5.1.1",
     "angular-eslint": "22.8.0",
     "eslint": "10.15.0",
+    "playwright": "1.65.1",
     "prettier": "3.10.1",
     "rxjs": "7.8.2",
     "typescript": "6.0.3",
     "typescript-eslint": "8.73.0",
+    "vitest": "5.1.1",
     "zone.js": "0.16.3"
   },
   "pnpm": {

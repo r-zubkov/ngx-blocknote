@@ -224,7 +224,7 @@ Apply the relevant conditions to each task:
     imports that bypass the library entry point. Public entry points passed
     and malformed bindings triggered lint in both template modes.
 
-- [ ] **WS-003 — Configure minimal test infrastructure**
+- [x] **WS-003 — Configure minimal test infrastructure**
   - Dependencies: `WS-001`, `WS-002`.
   - Work: configure the Vitest/browser harness, Chromium Playwright, one SSR
     fixture, and one clean-consumer fixture. Firefox/WebKit are release smokes,
@@ -232,7 +232,19 @@ Apply the relevant conditions to each task:
   - Acceptance: one infrastructure smoke per layer passes; there are no fixed
     sleeps; console errors and unhandled rejections fail tests.
   - Verification: `pnpm test`, `pnpm e2e --project=chromium`.
-  - Completion evidence: —
+  - Completion evidence: completed on 2026-11-23 using Node.js 24.20.0 and
+    pnpm 10.34.9 via Corepack. After `pnpm exec playwright install chromium`,
+    both browser runners can use the same Chromium installation. `pnpm test`
+    passed one Vitest browser smoke and two Node smokes. The Node checks
+    installed the fresh APF build in a temporary Angular consumer, typechecked
+    its package-root import, imported it without a DOM, and rendered Angular
+    HTML on the server. Tarball installation remains part of `WS-005`.
+    `pnpm e2e --project=chromium` passed the existing renderer lifecycle
+    scenario through the shared browser error fixture, with no fixed sleeps.
+    Temporary negative probes confirmed that both browser runners failed on a
+    console error and an unhandled rejection. The probes were removed after
+    verification. `pnpm install --frozen-lockfile`, `pnpm format:check`,
+    `pnpm lint`, `pnpm typecheck`, and `pnpm build` also passed.
 
 - [ ] **WS-004 — Configure CI**
   - Dependencies: `WS-002`, `WS-003`.

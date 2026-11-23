@@ -1,0 +1,9 @@
+{
+  "compilerOptions": {
+    "module": "nodenext",
+    "strict": true,
+    "types": ["node"],
+    "noEmit": true
+  },
+  "files": ["smoke.test.ts"]
+}

@@ -1,16 +1,8 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "../playwright-fixture";
 
 test("creates, updates, exports, and destroys a synchronous Angular block view", async ({
   page,
 }) => {
-  const browserErrors: string[] = [];
-  page.on("console", (message) => {
-    if (message.type() === "error") {
-      browserErrors.push(message.text());
-    }
-  });
-  page.on("pageerror", (error) => browserErrors.push(error.message));
-
   await page.goto("/");
 
   const metrics = page.getByTestId("metrics");
@@ -44,5 +36,4 @@ test("creates, updates, exports, and destroys a synchronous Angular block view",
   await expect(block).toHaveCount(0);
   await expect(metrics).toHaveAttribute("data-live-created", "1");
   await expect(metrics).toHaveAttribute("data-live-destroyed", "1");
-  expect(browserErrors).toEqual([]);
 });
