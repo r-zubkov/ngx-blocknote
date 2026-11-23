@@ -1,0 +1,476 @@
+# `ngx-blocknote` Development Plan
+
+Status: active working plan
+
+Research date: 2026-11-23
+
+Upstream baseline: `@blocknote/core@0.57.0`, BlockNote commit
+`75595c3702959a80e1d8e421411b96132ca29957`.
+
+## 1. Goal and Scope
+
+This repository produces one package only:
+
+```text
+@blocknote/core
+        ↓
+@username/ngx-blocknote
+```
+
+`@blocknote/core` is already framework-agnostic. It creates a
+`BlockNoteEditor`, mounts through `editor.mount(element)`, unmounts through
+`editor.unmount()`, and exposes editor events and extension stores. Therefore,
+we do not port or fork the engine. We implement the Angular layer:
+
+- Angular editor lifecycle integration;
+- typed inputs, outputs, and signals;
+- Angular renderers for custom blocks, inline content, and styles;
+- SSR-safe behavior;
+- Angular Package Format packaging;
+- critical tests, a demo, and a release pipeline.
+
+Taiga UI and Angular Material are outside this plan. Possible separate packages
+are documented only in `FUTURE_PACKAGES.md`.
+
+Primary research sources:
+
+- [BlockNote Vanilla JS API](https://www.blocknotejs.org/docs/getting-started/vanilla-js)
+- [`@blocknote/core` v0.57.0](https://github.com/TypeCellOS/BlockNote/tree/v0.57.0/packages/core)
+- [`@blocknote/react` v0.57.0](https://github.com/TypeCellOS/BlockNote/tree/v0.57.0/packages/react)
+- [BlockNote v0.57.0 release](https://github.com/TypeCellOS/BlockNote/releases/tag/v0.57.0)
+- [Angular library guide](https://angular.dev/tools/libraries/creating-libraries)
+- [Angular Package Format](https://angular.dev/tools/libraries/angular-package-format)
+
+## 2. Accepted Decisions
+
+1. `@blocknote/core` is an external peer dependency, not a fork.
+2. The development baseline is pinned to `@blocknote/core@0.57.0`. The declared
+   `0.57.x` peer range is tested against `0.57.0` and the latest available patch.
+   A different minor requires a separate compatibility review.
+3. The toolchain is `pnpm` plus the official Angular workspace, without Nx.
+4. The workspace contains one `ngx-blocknote` library, one demo application,
+   and end-to-end tests.
+5. Public Angular components are standalone; state adapters use signals.
+6. The caller creates and owns the `BlockNoteEditor`. The host owns mounting,
+   unmounting, and subscriptions, but it never destroys a caller-owned instance.
+7. There is no full-document two-way binding; document state remains
+   editor-owned.
+8. The package is safe to import and render during SSR, while the interactive
+   editor mounts only in a browser.
+9. The package uses ESM and APF partial compilation; a React runtime dependency
+   is forbidden.
+10. The actual npm scope replacing `@username` must be approved before creating
+    the package manifest and publishing.
+11. Yjs-specific APIs and a dedicated collaboration support matrix are outside
+    the first release. Add them only when adapter-owned Yjs behavior exists.
+12. A dependency bot may open update PRs, but it may not automatically widen
+    peer ranges, accept BlockNote minors or Angular majors, or publish npm
+    releases.
+
+## 3. Task Status Rules
+
+- `- [ ]` means the task is incomplete.
+- When work begins, add `Status: IN PROGRESS — YYYY-MM-DD`.
+- Mark `- [x]` only after all acceptance criteria pass.
+- Record actual commands, tests, and results under `Completion evidence`.
+- A blocked task keeps an empty checkbox and states the blocking reason.
+
+## 4. Definition of Done
+
+Apply the relevant conditions to each task:
+
+1. The architectural boundaries in `RULES.md` are respected.
+2. Public schema generics remain intact.
+3. The minimum critical check required by `RULES.md` is present; upstream tests
+   and trivial wiring are not duplicated.
+4. Cleanup, SSR, change-detection, and accessibility implications are checked.
+5. Relevant package lint, typecheck, test, and build commands pass.
+6. Public APIs are documented and demonstrated in the demo application.
+7. Package, API, and dependency changes are verified through a packed clean
+   consumer.
+8. `Completion evidence` is recorded in the task.
+
+## 5. Development Stages
+
+### Stage 0 — Decisions and Compatibility
+
+- [x] **RES-001 — Research the repository and upstream**
+  - Result: confirmed that the Angular wrapper, not the core engine, is being
+    ported; recorded BlockNote `0.57.0`, ESM-only packaging, and the main React
+    reference APIs.
+  - Completion evidence: research completed on 2026-11-23; findings are
+    recorded in sections 1–2.
+
+- [ ] **GOV-001 — Approve the npm scope**
+  - Dependencies: none; blocks the manifest and publishing.
+  - Work: choose the replacement for `@username`, verify scope ownership, and
+    check availability of `@scope/ngx-blocknote`.
+  - Acceptance: the exact name is recorded in the plan or ADR. The manifest is
+    created later in `WS-001`.
+  - Verification: `npm whoami`, `npm view @scope/ngx-blocknote`.
+  - Completion evidence: —
+
+- [ ] **GOV-002 — Define the support matrix**
+  - Dependencies: `RES-001`.
+  - Work: select build/minimum/maximum versions for Angular, Node, TypeScript,
+    and RxJS; record BlockNote `0.57.0` plus the latest `0.57.x`.
+  - Acceptance: the matrix and future CI jobs are unambiguously described in an
+    ADR. The jobs themselves are implemented in `WS-004` after the workspace
+    exists.
+  - Verification: compare peer metadata with official compatibility tables.
+  - Completion evidence: —
+
+- [ ] **GOV-003 — Establish licensing and attribution**
+  - Dependencies: `RES-001`.
+  - Work: confirm MPL-2.0, add NOTICE, document the upstream reference, and
+    define file-level attribution rules for any adapted upstream code.
+  - Acceptance: LICENSE/NOTICE and file-level attribution rules are prepared.
+    Tarball inclusion is verified later in `WS-005`.
+  - Verification: legal checklist and file-content review.
+  - Completion evidence: —
+
+- [ ] **GOV-004 — Approve the public Angular API draft**
+  - Dependencies: `GOV-002`.
+  - Work: choose names for the host component, event payloads, editor/store
+    helpers, renderer contexts, and custom-spec factories.
+  - Acceptance: host/events/signals APIs are unambiguous; renderer APIs remain
+    provisional until `RENDER-001`; compile examples require no public casts to
+    `any`.
+  - Verification: API ADR and TypeScript sketches. Real fixtures are created
+    after `WS-001`.
+  - Completion evidence: —
+
+### Stage 1 — Workspace and Quality Gates
+
+- [ ] **WS-001 — Create the Angular workspace**
+  - Dependencies: `GOV-001`, `GOV-002`.
+  - Work: configure `pnpm`, a strict Angular workspace, one
+    `packages/ngx-blocknote` library, `apps/demo`, lockfile, and engines.
+  - Acceptance: clean frozen install, typecheck, and build work; no
+    Taiga/Material projects exist. Remaining root commands are added by
+    `WS-002`–`WS-005`, without empty placeholder scripts.
+  - Verification: `pnpm install --frozen-lockfile`, `pnpm typecheck`,
+    `pnpm build`.
+  - Completion evidence: —
+
+- [ ] **RENDER-001 — Run an early synchronous Angular rendering spike**
+  - Dependencies: `WS-001`, the draft from `GOV-004`.
+  - Work: in a non-public prototype, verify programmatic component creation,
+    synchronous ProseMirror DOM, contentDOM, teardown, external HTML, and whether
+    `editor.elementRenderer` is required.
+  - Acceptance: insert/update/remove works in one browser test; the renderer
+    architecture is decided before publishing the API; every upstream-internal
+    access is listed.
+  - Verification: one focused Chromium prototype test and a short ADR.
+  - Completion evidence: —
+
+- [ ] **WS-002 — Configure formatting, linting, and typechecking**
+  - Dependencies: `WS-001`.
+  - Work: configure a formatter, Angular/template ESLint, strict compiler flags,
+    and forbidden imports for React and UI libraries.
+  - Acceptance: root commands work; lint rejects React/UI imports and public
+    deep imports. Separate negative fixtures are unnecessary.
+  - Verification: root quality commands and one intentionally forbidden import
+    while validating the rule.
+  - Completion evidence: —
+
+- [ ] **WS-003 — Configure minimal test infrastructure**
+  - Dependencies: `WS-001`, `WS-002`.
+  - Work: configure the Vitest/browser harness, Chromium Playwright, one SSR
+    fixture, and one clean-consumer fixture. Firefox/WebKit are release smokes,
+    not copies of the full suite.
+  - Acceptance: one infrastructure smoke per layer passes; there are no fixed
+    sleeps; console errors and unhandled rejections fail tests.
+  - Verification: `pnpm test`, `pnpm e2e --project=chromium`.
+  - Completion evidence: —
+
+- [ ] **WS-004 — Configure CI**
+  - Dependencies: `WS-002`, `WS-003`.
+  - Work: run frozen install, lint, typecheck, build, focused tests, and a
+    Chromium smoke. Add only critical boundary jobs: minimum/maximum Angular
+    from the ADR and BlockNote `0.57.0`/latest `0.57.x`.
+  - Acceptance: the pipeline works from a clean checkout without local path
+    hacks; the `GOV-002` matrix actually runs. The pack job is added in
+    `WS-005`.
+  - Verification: successful CI run.
+  - Completion evidence: —
+
+- [ ] **WS-005 — Configure package and release tooling**
+  - Dependencies: `WS-004`, `GOV-001`, `GOV-003`.
+  - Work: configure changelog/versioning, a prerelease channel, tarball
+    inspection, and installation of the tarball in a clean Angular app.
+  - Acceptance: the artifact contains only required APF/ESM files,
+    LICENSE/NOTICE, and no workspace protocol or React dependency.
+  - Verification: `pnpm pack:check`.
+  - Completion evidence: —
+
+### Stage 2 — Minimal Angular Adapter
+
+- [ ] **CORE-001 — Package the library and define the public entry point**
+  - Dependencies: `WS-003`, `GOV-004`, `RENDER-001`.
+  - Work: configure peer/dev dependencies, the APF entry point, assets, and
+    `sideEffects`.
+  - Acceptance: the package root imports in a consumer; no React/UI dependency
+    is present.
+  - Verification: build, dependency scan, and type fixture.
+  - Completion evidence: —
+
+- [ ] **CORE-002 — Implement the editor host component**
+  - Dependencies: `CORE-001`.
+  - Work: create a standalone component with a required editor input and a
+    dedicated mount element; mount after browser DOM exists and unmount on
+    destroy.
+  - Acceptance: exactly one mount occurs; destroy removes DOM/listeners; the
+    caller-owned editor can be mounted again.
+  - Verification: one browser lifecycle test with a real editor.
+  - Completion evidence: —
+
+- [ ] **CORE-003 — Support editor swapping and editable state**
+  - Dependencies: `CORE-002`.
+  - Work: atomically unbind/unmount old → bind/mount new; implement a reactive
+    editable input.
+  - Acceptance: old events do not leak; passing the same instance repeatedly
+    does not cause an unnecessary remount; focus/tabindex remain correct.
+  - Verification: one browser scenario covering swap → editable toggle →
+    destroy.
+  - Completion evidence: —
+
+- [ ] **CORE-004 — Add typed outputs**
+  - Dependencies: `CORE-003`.
+  - Work: expose only useful consumer events: change with `getChanges`, selection
+    change, and focus change. Do not add Angular outputs that duplicate normal
+    component lifecycle without a real use case.
+  - Acceptance: BSchema/ISchema/SSchema remain intact; every listener is cleaned
+    up; callbacks do not trigger unnecessary application-wide change detection.
+  - Verification: one type fixture and one integration scenario with cleanup
+    assertions.
+  - Completion evidence: —
+
+- [ ] **CORE-005 — Implement the Store → Signal adapter**
+  - Dependencies: `CORE-001`.
+  - Work: implement only a generic adapter with initial state, selector,
+    equality function, and cleanup. Add feature-specific helpers later only for
+    real use cases.
+  - Acceptance: unrelated updates do not recompute the consumer when an equality
+    callback is supplied; the safe default is `Object.is`. Do not invent complex
+    shallow semantics for Map/Set/Date.
+  - Verification: compact selector/equality/cleanup unit test.
+  - Completion evidence: —
+
+- [ ] **CORE-006 — Add a scoped editor context**
+  - Dependencies: `CORE-002`, `GOV-004`.
+  - Work: create a provider/injection helper for the nearest editor and the
+    environment required by custom renderers.
+  - Acceptance: nested editors do not share contexts; using the helper outside a
+    host produces a clear error; custom schemas stay typed.
+  - Verification: one nested-host test and a custom-schema compile fixture.
+  - Completion evidence: —
+
+- [ ] **CORE-007 — Add styles, assets, and SSR behavior**
+  - Dependencies: `CORE-002`.
+  - Work: document core CSS/font imports, add structural classes, browser guards,
+    a server placeholder, and hydration-safe mounting.
+  - Acceptance: Node import and Angular SSR do not touch the DOM; hydration
+    creates one editor; no global CSS reset is introduced.
+  - Verification: Node import plus one SSR/hydration smoke; CSS presence is
+    checked by pack-check.
+  - Completion evidence: —
+
+- [ ] **CORE-008 — Complete the adapter MVP**
+  - Dependencies: `CORE-003`–`CORE-007`.
+  - Work: add demo create/edit/read-only/events flows, README quick start, and a
+    packed clean-consumer application.
+  - Acceptance: the consumer uses only `@blocknote/core` and `ngx-blocknote`;
+    basic editing e2e passes; React is absent.
+  - Verification: `pnpm pack:check` and Chromium MVP e2e.
+  - Completion evidence: —
+
+**Milestone M1:** a usable headless Angular adapter without Angular custom
+component schemas.
+
+### Stage 3 — Angular Custom Renderers
+
+- [ ] **RENDER-002 — Implement the shared Angular view renderer**
+  - Dependencies: `RENDER-001`, `CORE-006`.
+  - Work: implement typed inputs/context, environment injector, host/content
+    elements, change detection, and idempotent error-safe destroy.
+  - Acceptance: synchronous mounting works outside the template tree; every view
+    is destroyed exactly once.
+  - Verification: one lifecycle scenario with a repeated-create leak counter.
+  - Completion evidence: —
+
+- [ ] **RENDER-003 — Implement `createAngularBlockSpec`**
+  - Dependencies: `RENDER-002`.
+  - Work: implement config generics, component rendering, updateBlock,
+    contentDOM, parsing, and external HTML fallback.
+  - Acceptance: the block inserts, updates, copies, serializes, and deletes
+    without orphaned views.
+  - Verification: one typed browser scenario covering editable content and
+    teardown; test `none` compactly in the same suite.
+  - Completion evidence: —
+
+- [ ] **RENDER-004 — Implement `createAngularInlineContentSpec`**
+  - Dependencies: `RENDER-002`.
+  - Work: implement `none/plain/styled`, the update callback, node/getPos
+    context, contentDOM, and external HTML.
+  - Acceptance: cursor, selection, and styles work at inline-content boundaries;
+    cleanup is correct.
+  - Verification: one parameterized browser test for the three content modes and
+    one HTML round-trip.
+  - Completion evidence: —
+
+- [ ] **RENDER-005 — Implement `createAngularStyleSpec`**
+  - Dependencies: `RENDER-002`.
+  - Work: implement boolean/string props, mark view, parsing, contentDOM, and
+    external HTML.
+  - Acceptance: the style applies/removes, survives paste/serialization, and
+    does not break selection.
+  - Verification: one apply/remove/round-trip browser scenario.
+  - Completion evidence: —
+
+- [ ] **RENDER-006 — Support layout blocks and frames**
+  - Dependencies: `RENDER-003`.
+  - Work: implement `layoutOnly`, children slot, frame root, `renderFrame`, and
+    BlockNote `0.57` editable-region semantics.
+  - Acceptance: nested children edit/move correctly; attributes and cleanup are
+    correct.
+  - Verification: one focused nested layout/frame browser scenario.
+  - Completion evidence: —
+
+- [ ] **RENDER-007 — Complete the custom-schema milestone**
+  - Dependencies: `RENDER-003`–`RENDER-006`.
+  - Work: add demo alert/mention/style/layout examples, README recipes, and
+    packed-consumer type tests.
+  - Acceptance: the custom schema is fully typed without public `any`; SSR is
+    safe; route teardown leaves no views.
+  - Verification: pack fixture compile, Chromium e2e, and leak assertion.
+  - Completion evidence: —
+
+**Milestone M2:** the complete Angular adapter with framework-native custom
+schemas.
+
+### Stage 4 — Stabilization
+
+- [ ] **QA-001 — Complete the adapter parity matrix**
+  - Dependencies: `CORE-008`, `RENDER-007`.
+  - Work: cover mount/remount, basic editing, outputs, editable/read-only,
+    custom schemas, SSR/hydration, and route teardown. Do not duplicate core
+    tests for history, clipboard, or document operations.
+  - Acceptance: every adapter-scope row has a passing test or an explicit
+    upstream limitation; UI-only capabilities are marked out of scope.
+  - Verification: compact Chromium critical-path suite and a list of excluded
+    upstream/UI behavior.
+  - Completion evidence: —
+
+- [ ] **QA-002 — Run the performance and leak audit**
+  - Dependencies: `QA-001`.
+  - Work: check the two main risks: repeated route navigation does not leak, and
+    typing does not trigger application-wide change detection on every
+    transaction.
+  - Acceptance: resources do not grow monotonically; typing does not trigger
+    application-wide change detection on every transaction; budgets are
+    recorded.
+  - Verification: one repeated-navigation scenario and one change-detection
+    counter.
+  - Completion evidence: —
+
+- [ ] **QA-003 — Verify the browser and SSR matrix**
+  - Dependencies: `QA-001`, `CORE-007`.
+  - Work: run the main suite in Chromium; run one basic-edit smoke in Firefox and
+    WebKit; run the SSR/hydration smoke.
+  - Acceptance: critical flows pass or have a documented upstream limitation or
+    workaround.
+  - Verification: minimal release Playwright matrix.
+  - Completion evidence: —
+
+### Stage 5 — Documentation and Release
+
+- [ ] **DOC-001 — Prepare user documentation**
+  - Dependencies: `QA-001`.
+  - Work: document installation, ownership, inputs/outputs/signals, custom
+    schemas, SSR, and version support.
+  - Acceptance: every public feature has a compile-checked runnable example.
+  - Verification: snippets compile in the demo/consumer; no separate docs test
+    suite is created.
+  - Completion evidence: —
+
+- [ ] **REL-001 — Publish the prerelease**
+  - Dependencies: `GOV-001`, `GOV-003`, `WS-005`, `QA-001`–`QA-003`, `DOC-001`.
+  - Acceptance: npm metadata, provenance/access, README, LICENSE, NOTICE, and
+    changelog are correct; the registry artifact works in a clean consumer.
+  - Verification: registry install smoke and tag verification.
+  - Completion evidence: —
+
+- [ ] **MAINT-001 — Configure the update mechanism**
+  - Dependencies: `REL-001`, `WS-004`.
+  - Work: configure Renovate/Dependabot for lockfile and dependency PRs; group
+    BlockNote patches separately; always leave BlockNote minors and Angular
+    majors for manual review; add an upgrade checklist/template.
+  - Acceptance: the configuration is valid; update PRs run the existing
+    critical CI gates; auto-merge and automatic npm publishing are disabled for
+    `@blocknote/core`, Angular, and the build toolchain.
+  - Verification: configuration validation and a dry-run/test PR without merge.
+  - Completion evidence: —
+
+- [ ] **REL-002 — Publish the first stable release**
+  - Dependencies: `REL-001`, `MAINT-001`, and a feedback period.
+  - Work: triage feedback, close P0/P1 issues, review the API report, and prepare
+    migration notes plus support/deprecation policy.
+  - Acceptance: the API is approved; support/parity matrices are published; the
+    complete release pipeline passes.
+  - Verification: release pipeline and post-publish consumer tests.
+  - Completion evidence: —
+
+### Stage 6 — Post-release Maintenance
+
+This section is a permanent operating policy, not a one-time checklist.
+
+#### BlockNote patch within the supported minor
+
+1. The bot opens a PR and updates the lockfile.
+2. CI runs typecheck/build, the critical Chromium scenario, SSR/hydration, and
+   the packed clean consumer against the minimum and new patch.
+3. The PR may be accepted manually after success. Change the peer range only
+   when actually required.
+4. If checks fail, keep the version outside the supported range and open a
+   separate compatibility task.
+
+#### New BlockNote minor
+
+1. Auto-merge is forbidden.
+2. Create an `UP-BN-<version>` task linked to the upstream changelog.
+3. Review package exports/types, editor lifecycle, events/stores, the synchronous
+   renderer prototype, custom block/inline/style behavior, SSR, and the tarball.
+4. For breaking changes, add migration notes and release a new adapter version.
+5. Widen the peer range only after compatibility CI passes. By default, support
+   one validated BlockNote minor line. Support two lines only with a dedicated
+   CI matrix and no compatibility shims.
+
+#### New Angular major
+
+1. Create an `UP-NG-<version>` task; auto-merge is forbidden.
+2. Verify APF build/partial compilation, public type fixtures, the dynamic
+   renderer, SSR/hydration, and the packed consumer.
+3. Do not raise the minimum Angular version without a reason. Publish peer-range
+   changes and migration notes through a normal versioned release.
+
+#### General update rules
+
+- A security update may be expedited, but critical gates are never skipped.
+- A failing update PR never weakens tests or widens the peer range.
+- Record every verification result in the support matrix and changelog.
+- npm publishing always remains a separate manual or release-pipeline action.
+
+## 7. Immediate Execution Order
+
+1. `GOV-001` — select the npm scope.
+2. `GOV-002`–`GOV-004` — support, legal, and API draft.
+3. `WS-001` → `RENDER-001` — minimal workspace and early validation of the
+   highest technical risk.
+4. `WS-002`–`WS-005` — required quality and release gates.
+5. `CORE-001`–`CORE-008` — minimal adapter.
+6. `RENDER-002`–`RENDER-007` — Angular custom schemas.
+7. `QA-*`, `DOC-001`, `REL-001`, `MAINT-001`, `REL-002` — stabilization,
+   maintenance setup, and publishing.
+
+Do not start UI-specific packages without a separate explicit user decision.
