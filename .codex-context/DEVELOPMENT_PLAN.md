@@ -182,7 +182,7 @@ Apply the relevant conditions to each task:
     compilation to `dist/ngx-blocknote`. Dependency and source scans found no
     React, Taiga UI, or Angular Material imports.
 
-- [ ] **RENDER-001 — Run an early synchronous Angular rendering spike**
+- [x] **RENDER-001 — Run an early synchronous Angular rendering spike**
   - Dependencies: `WS-001`, the draft from `GOV-004`.
   - Work: in a non-public prototype, verify programmatic component creation,
     synchronous ProseMirror DOM, contentDOM, teardown, external HTML, and whether
@@ -191,9 +191,21 @@ Apply the relevant conditions to each task:
     architecture is decided before publishing the API; every upstream-internal
     access is listed.
   - Verification: one focused Chromium prototype test and a short ADR.
-  - Completion evidence: —
+  - Completion evidence: completed on 2026-11-23. The non-public fixture under
+    `tests/render-spike/` creates a standalone Angular component synchronously
+    through public `createComponent`, returns live `dom` and `contentDOM`,
+    updates the same component instance, destroys live and external-snapshot
+    views exactly once, and confirms that `editor.elementRenderer` remains
+    `null`. The focused `pnpm spike:render` Chromium scenario passed with one
+    insert/update/external-HTML/remove lifecycle and no browser errors.
+    `ADR-003-SYNCHRONOUS-ANGULAR-RENDERING.md` records the architecture and
+    lists upstream access (none; only a negative assertion against the public
+    React-oriented `elementRenderer` field). `pnpm install --frozen-lockfile`,
+    `pnpm typecheck`, and `pnpm build` also passed. A forbidden-dependency scan
+    found no React, Tiptap React, Taiga UI, or Angular Material imports.
 
 - [ ] **WS-002 — Configure formatting, linting, and typechecking**
+  - Status: IN PROGRESS — 2026-11-23
   - Dependencies: `WS-001`.
   - Work: configure a formatter, Angular/template ESLint, strict compiler flags,
     and forbidden imports for React and UI libraries.

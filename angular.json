@@ -29,6 +29,43 @@
           "defaultConfiguration": "production"
         }
       }
+    },
+    "render-spike": {
+      "projectType": "application",
+      "root": "tests/render-spike",
+      "sourceRoot": "tests/render-spike/src",
+      "prefix": "render-spike",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "outputPath": "dist/render-spike",
+            "index": "tests/render-spike/src/index.html",
+            "browser": "tests/render-spike/src/main.ts",
+            "tsConfig": "tests/render-spike/tsconfig.app.json",
+            "styles": ["node_modules/@blocknote/core/dist/style.css"]
+          },
+          "configurations": {
+            "production": {
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "development"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "configurations": {
+            "development": {
+              "buildTarget": "render-spike:build:development"
+            }
+          },
+          "defaultConfiguration": "development"
+        }
+      }
     }
   }
 }

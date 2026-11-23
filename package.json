@@ -8,6 +8,7 @@
   },
   "scripts": {
     "ng": "ng",
+    "spike:render": "ng build render-spike && playwright test --config tests/render-spike/playwright.config.ts",
     "typecheck": "ng build ngx-blocknote --configuration development",
     "build": "ng build ngx-blocknote"
   },
@@ -32,12 +33,15 @@
     "@angular/core": "22.3.0",
     "@angular/platform-browser": "22.3.0",
     "@blocknote/core": "0.57.0",
+    "@playwright/test": "1.65.1",
     "rxjs": "7.8.2",
     "typescript": "6.0.3",
     "zone.js": "0.16.3"
   },
   "pnpm": {
-    "onlyBuiltDependencies": ["esbuild"]
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
   },
   "sideEffects": false
 }

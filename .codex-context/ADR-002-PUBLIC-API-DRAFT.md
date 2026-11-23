@@ -1,7 +1,8 @@
 # ADR-002: Public Angular API draft
 
-Status: accepted for the host, events, context, and signal adapter; renderer
-factories remain provisional until `RENDER-001`
+Status: accepted for the host, events, context, and signal adapter; the renderer
+architecture is validated by `RENDER-001`, while final factory generics remain
+unexported until their implementation tasks
 
 Date: 2026-11-23
 
@@ -155,7 +156,7 @@ Each host owns its provider, so nested editors cannot share context state.
 The internal context also carries the host's `EnvironmentInjector` for Angular
 custom renderers. That internal carrier is not a public consumer service.
 
-## Provisional renderer API
+## Renderer API direction
 
 The intended factory names are:
 
@@ -169,10 +170,14 @@ Block and inline contexts additionally expose a content-DOM handoff when their
 content mode requires one. Layout blocks and frames extend the block context
 without exposing ProseMirror types to normal consumers.
 
-The component input mechanism, synchronous view creation strategy, exact
-`contentDOM` representation, external-HTML fallback, and whether
-`editor.elementRenderer` is required remain provisional. `RENDER-001` must
-decide them before any renderer factory is exported.
+`RENDER-001` accepted the rendering model in
+`ADR-003-SYNCHRONOUS-ANGULAR-RENDERING.md`: use public Angular
+`createComponent` with a caller-provided `EnvironmentInjector`, assign context
+through component inputs, render and locate a dedicated `contentDOM`
+synchronously, and use idempotent detach/destroy bookkeeping. External HTML is
+a render-then-destroy snapshot. `editor.elementRenderer` is not required. The
+final generic factory signatures remain private until `RENDER-002`–`RENDER-005`
+implement and compile-check them.
 
 ## Export policy
 

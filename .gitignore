@@ -140,6 +140,10 @@ dist
 # Angular CLI cache
 .angular/
 
+# Playwright test output
+playwright-report/
+test-results/
+
 # yarn v3
 .pnp.*
 .yarn/*
