@@ -269,14 +269,26 @@ Apply the relevant conditions to each task:
     completed successfully in 1 minute and `Latest supported consumer`
     completed successfully in 35 seconds.
 
-- [ ] **WS-005 — Configure package and release tooling**
+- [x] **WS-005 — Configure package and release tooling**
   - Dependencies: `WS-004`, `GOV-001`, `GOV-003`.
   - Work: configure changelog/versioning, a prerelease channel, tarball
     inspection, and installation of the tarball in a clean Angular app.
   - Acceptance: the artifact contains only required APF/ESM files,
     LICENSE/NOTICE, and no workspace protocol or React dependency.
   - Verification: `pnpm pack:check`.
-  - Completion evidence: —
+  - Completion evidence: completed locally on 2026-11-23 with Node.js
+    24.20.0 and pnpm 10.34.9 via Corepack. `pnpm pack:check` built the
+    production APF library, confirmed the tarball contained exactly the FESM
+    bundle, type declarations, package manifest, LICENSE, NOTICE, and
+    CHANGELOG, and installed it in the clean Angular fixture. The installed
+    manifest had no workspace protocol references and the production
+    dependency tree had no React packages. The fixture passed its package-root
+    typecheck, Node import, and Angular SSR smoke. Frozen install, format,
+    lint, typecheck, `pnpm test`, and `pnpm e2e --project=chromium` passed.
+    The CI baseline job now runs `pnpm pack:check`. `actionlint` validated
+    the workflow locally. [RELEASING.md](RELEASING.md) records versioning and
+    the `next` channel. The first candidate is `0.1.0-next.0`, and registry
+    publication remains assigned to `REL-001`.
 
 ### Stage 2 — Minimal Angular Adapter
 

@@ -1,6 +1,7 @@
 {
   "name": "ngx-blocknote",
-  "version": "0.0.1",
+  "version": "0.1.0-next.0",
+  "license": "MPL-2.0",
   "private": true,
   "packageManager": "pnpm@10.34.9",
   "engines": {
@@ -15,7 +16,8 @@
     "test": "vitest run --config tests/vitest.config.ts && ng build ngx-blocknote && node tests/run-clean-consumer.ts",
     "test:consumer": "node tests/run-clean-consumer.ts",
     "e2e": "ng build render-spike && playwright test --config tests/render-spike/playwright.config.ts",
-    "build": "ng build ngx-blocknote"
+    "build": "ng build ngx-blocknote",
+    "pack:check": "ng build ngx-blocknote --configuration production && node tests/run-clean-consumer.ts --packed"
   },
   "peerDependencies": {
     "@angular/common": ">=22.3.0 <23.0.0",

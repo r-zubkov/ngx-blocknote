@@ -50,6 +50,9 @@ jobs:
       - name: Run the Chromium smoke
         if: matrix.boundary == 'baseline'
         run: pnpm e2e --project=chromium
+      - name: Verify the packed Angular package
+        if: matrix.boundary == 'baseline'
+        run: pnpm pack:check
       - name: Build and check the latest supported consumer
         if: matrix.boundary == 'latest'
         run: |

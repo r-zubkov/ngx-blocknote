@@ -13,7 +13,11 @@
           "builder": "@angular/build:library",
           "options": {
             "tsConfig": "tsconfig.lib.json",
-            "outputPath": "dist/ngx-blocknote"
+            "outputPath": "dist/ngx-blocknote",
+            "assets": [
+              { "glob": "NOTICE", "input": ".", "output": "." },
+              { "glob": "CHANGELOG.md", "input": ".", "output": "." }
+            ]
           },
           "configurations": {
             "production": {
