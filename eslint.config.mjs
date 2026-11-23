@@ -5,6 +5,15 @@ import tseslint from "typescript-eslint";
 
 const restrictedImports = [
   {
+    regex: "^zone\\.js(?:/|$)",
+    message: "Use Angular 22 zoneless.",
+  },
+  {
+    group: ["@angular/core"],
+    importNames: ["NgZone", "provideZoneChangeDetection"],
+    message: "Use Angular 22 zoneless.",
+  },
+  {
     regex:
       "^(?:react(?:-[^/]+)?|@types/react(?:-[^/]+)?|@tiptap/react|@blocknote/(?!core(?:/|$))[^/]+|@taiga-ui/[^/]+|@angular/(?:material(?:-experimental)?|cdk(?:-experimental)?))(?:/|$)",
     message: "Keep the adapter independent of React and UI libraries.",

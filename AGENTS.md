@@ -3,6 +3,9 @@
 Current repository scope: build only the Angular adapter `ngx-blocknote` on top
 of `@blocknote/core`.
 
+Target Angular 22 in zoneless mode. Do not add Zone.js, NgZone wrappers,
+zone-based support, or compatibility paths for Angular versions below 22.
+
 Before making changes, read:
 
 1. `.codex-context/RULES.md`

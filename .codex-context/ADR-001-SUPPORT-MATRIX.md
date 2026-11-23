@@ -14,6 +14,10 @@ is the source of truth for compatible Node.js, TypeScript, and RxJS versions:
 
 ## Decision
 
+The first release targets Angular 22 with its default zoneless change
+detection. Zone-based Angular and Angular versions below 22 are outside the
+support matrix. Do not add Zone.js or Angular compatibility paths for them.
+
 The first release supports the following matrix:
 
 | Dependency | Supported range | Development baseline | Boundary verification |

@@ -42,13 +42,16 @@ in the same change.
 
 ## Angular conventions
 
+- Target Angular 22 in zoneless mode across the library, tests, and examples.
+  Do not add Zone.js, NgZone wrappers, zone-based support, or compatibility
+  paths for Angular versions below 22.
 - Use strict TypeScript and preserve `BlockNoteEditor` schema generics through
   public APIs. Do not expose `any` to simplify public typing.
 - Prefer standalone components/directives, signals for synchronous state,
   explicit cleanup with `DestroyRef`, and `ChangeDetectionStrategy.OnPush`.
-- Keep high-frequency editor, selection, pointer, resize, and layout callbacks
-  outside Angular change detection. Re-enter only for observable Angular state
-  or public outputs.
+- Keep high-frequency editor, selection, pointer, resize, and layout work in
+  BlockNote. Notify Angular through signals or public outputs only for
+  consumer-visible changes.
 - Never access `window`, `document`, DOM constructors, `matchMedia`, or layout
   APIs during server rendering or at module evaluation time.
 - An editor supplied to a component is caller-owned. Mount/unmount it, but do

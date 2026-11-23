@@ -1,5 +1,3 @@
-import "zone.js";
-
 import {
   AfterViewInit,
   ApplicationRef,

@@ -1,12 +1,12 @@
 import {
-  afterNextRender,
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
   ElementRef,
   inject,
   input,
-  NgZone,
+  untracked,
   viewChild,
 } from "@angular/core";
 import type {
@@ -19,7 +19,7 @@ import type {
   StyleSchema,
 } from "@blocknote/core";
 
-/** Mounts a caller-owned BlockNote editor for the lifetime of this host. */
+/** Hosts the currently supplied caller-owned BlockNote editor. */
 @Component({
   selector: "ngx-blocknote",
   standalone: true,
@@ -34,22 +34,53 @@ export class NgxBlockNoteComponent<
   readonly editor =
     input.required<BlockNoteEditor<BSchema, ISchema, SSchema>>();
 
+  /** When undefined, leaves the caller's editable state as it is. */
+  readonly editable = input<boolean>();
+
   private readonly mountPoint =
     viewChild.required<ElementRef<HTMLDivElement>>("mountPoint");
 
   constructor() {
     const destroyRef = inject(DestroyRef);
-    const zone = inject(NgZone);
+    let mountedEditor: BlockNoteEditor<BSchema, ISchema, SSchema> | undefined;
 
-    afterNextRender({
+    const unmount = () => {
+      const editor = mountedEditor;
+      mountedEditor = undefined;
+      editor?.unmount();
+    };
+    destroyRef.onDestroy(unmount);
+
+    afterRenderEffect({
       mixedReadWrite: () => {
         const editor = this.editor();
+        const editable = this.editable();
         const element = this.mountPoint().nativeElement;
 
-        destroyRef.onDestroy(() =>
-          zone.runOutsideAngular(() => editor.unmount()),
-        );
-        zone.runOutsideAngular(() => editor.mount(element));
+        // Upstream callbacks may read their own signals during editor operations.
+        untracked(() => {
+          const swapping = mountedEditor !== editor;
+          if (swapping) {
+            unmount();
+          }
+          if (editable !== undefined) {
+            const dom = swapping ? undefined : editor.domElement;
+            const tabIndex = dom?.getAttribute("tabindex");
+            const wasFocused = dom?.matches(":focus");
+            editor.isEditable = editable;
+            // BlockNote 0.57 can lose its tabindex when toggling to read-only.
+            if (dom && tabIndex != null && !dom.hasAttribute("tabindex")) {
+              dom.setAttribute("tabindex", tabIndex);
+              if (wasFocused) {
+                dom.focus({ preventScroll: true });
+              }
+            }
+          }
+          if (swapping) {
+            mountedEditor = editor;
+            editor.mount(element);
+          }
+        });
       },
     });
   }

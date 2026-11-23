@@ -51,8 +51,7 @@
     "rxjs": "7.8.2",
     "typescript": "6.0.3",
     "typescript-eslint": "8.73.0",
-    "vitest": "5.1.1",
-    "zone.js": "0.16.3"
+    "vitest": "5.1.1"
   },
   "pnpm": {
     "onlyBuiltDependencies": [

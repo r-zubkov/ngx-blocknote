@@ -66,6 +66,8 @@ Primary research sources:
 12. A dependency bot may open update PRs, but it may not automatically widen
     peer ranges, accept BlockNote minors or Angular majors, or publish npm
     releases.
+13. The library and fixtures target Angular 22 zoneless. Zone-based Angular and
+    Angular versions below 22 are outside the supported scope.
 
 ## 3. Task Status Rules
 
@@ -159,6 +161,23 @@ Apply the relevant conditions to each task:
     BSchema/ISchema/SSchema without `any`. Renderer factory names and contexts
     are recorded but their DOM/view signatures remain explicitly provisional
     until `RENDER-001`.
+
+- [x] **GOV-005 — Require Angular 22 zoneless**
+  - Dependencies: `GOV-002`.
+  - Acceptance: the library and fixtures use Angular 22 zoneless, the
+    workspace and packed consumer install without Zone.js, and the support
+    policy explicitly excludes earlier Angular versions and zone-based mode.
+  - Verification: frozen install, quality checks, Chromium, and pack check.
+  - Completion evidence: completed on 2026-11-23. Removed the NgZone wrappers,
+    Zone.js fixture import, and installed Zone.js dependency. ESLint rejects
+    direct imports of Zone.js, NgZone, and provideZoneChangeDetection in
+    library code and fixtures. In-memory lint probes verified all three.
+    `corepack pnpm install --frozen-lockfile`, `corepack pnpm format:check`,
+    `corepack pnpm lint`, `corepack pnpm typecheck`, `corepack pnpm test`,
+    `corepack pnpm e2e --project=chromium`, and `corepack pnpm pack:check`
+    passed. All three Chromium scenarios ran in the default zoneless mode.
+    `corepack pnpm why zone.js` found no workspace dependency, and the packed
+    clean consumer dependency check confirmed Zone.js was absent.
 
 ### Stage 1 — Workspace and Quality Gates
 
@@ -334,7 +353,7 @@ Apply the relevant conditions to each task:
     contains the FESM source map emitted for the component and passed the
     production dependency scan.
 
-- [ ] **CORE-003 — Support editor swapping and editable state**
+- [x] **CORE-003 — Support editor swapping and editable state**
   - Dependencies: `CORE-002`.
   - Work: atomically unbind/unmount old → bind/mount new; implement a reactive
     editable input.
@@ -342,7 +361,20 @@ Apply the relevant conditions to each task:
     does not cause an unnecessary remount; focus/tabindex remain correct.
   - Verification: one browser scenario covering swap → editable toggle →
     destroy.
-  - Completion evidence: —
+  - Completion evidence: completed on 2026-11-23. The browser render effect
+    synchronizes the caller-owned editor and optional `editable` input outside
+    the Angular zone. The host unmounts the previous instance before mounting
+    a replacement and unmounts the active instance on destroy. The host uses
+    public BlockNote APIs and restores the existing tabindex and focus if an
+    editable toggle removes the tabindex.
+    `corepack pnpm e2e --project=chromium` passed all three scenarios. The new
+    scenario verifies swap order, isolation from updates to the old editor,
+    repeated use of the same instance, editable and read-only keyboard
+    behavior, omitted editable state, and exact teardown.
+    `corepack pnpm format:check`, `corepack pnpm lint`,
+    `corepack pnpm typecheck`, `corepack pnpm test`, and
+    `corepack pnpm pack:check` passed, including the APF builds, clean-consumer
+    typecheck, Node import, and SSR smokes.
 
 - [ ] **CORE-004 — Add typed outputs**
   - Dependencies: `CORE-003`.

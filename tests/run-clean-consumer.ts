@@ -61,7 +61,7 @@ function packLibrary(pnpmCli: string): void {
 }
 
 const forbiddenPackage =
-  /^(?:react(?:-dom|-is|-reconciler|-test-renderer)?|@blocknote\/react|@tiptap\/react|@taiga-ui\/.+|@angular\/(?:material|cdk)(?:-.*)?)$/;
+  /^(?:zone\.js|react(?:-dom|-is|-reconciler|-test-renderer)?|@blocknote\/react|@tiptap\/react|@taiga-ui\/.+|@angular\/(?:material|cdk)(?:-.*)?)$/;
 
 interface InstalledPackage {
   name?: string;
@@ -79,7 +79,7 @@ function checkDependencies(pkg: InstalledPackage): void {
       ![name, dependency.name, dependency.from].some(
         (id) => id && forbiddenPackage.test(id),
       ),
-      `Unexpected React or UI dependency: ${name}`,
+      `Unexpected dependency in the packed consumer: ${name}`,
     );
     checkDependencies(dependency);
   }
