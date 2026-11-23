@@ -59,8 +59,8 @@ function packLibrary(pnpmCli: string): void {
   console.log("Packed files:", paths.join(", "));
 }
 
-const reactPackage =
-  /^(?:react(?:-dom|-is|-reconciler|-test-renderer)?|@blocknote\/react|@tiptap\/react)$/;
+const forbiddenPackage =
+  /^(?:react(?:-dom|-is|-reconciler|-test-renderer)?|@blocknote\/react|@tiptap\/react|@taiga-ui\/.+|@angular\/(?:material|cdk)(?:-.*)?)$/;
 
 interface InstalledPackage {
   name?: string;
@@ -76,9 +76,9 @@ function checkDependencies(pkg: InstalledPackage): void {
   })) {
     assert.ok(
       ![name, dependency.name, dependency.from].some(
-        (id) => id && reactPackage.test(id),
+        (id) => id && forbiddenPackage.test(id),
       ),
-      `Unexpected React dependency: ${name}`,
+      `Unexpected React or UI dependency: ${name}`,
     );
     checkDependencies(dependency);
   }
@@ -122,10 +122,27 @@ try {
       name: string;
       type: string;
       license: string;
+      exports: unknown;
+      peerDependencies: Record<string, string>;
+      sideEffects: unknown;
     };
     assert.equal(manifest.name, "ngx-blocknote");
     assert.equal(manifest.type, "module");
     assert.equal(manifest.license, "MPL-2.0");
+    assert.deepEqual(manifest.exports, {
+      ".": {
+        types: "./types/ngx-blocknote.d.ts",
+        default: "./fesm2022/ngx-blocknote.mjs",
+      },
+      "./package.json": { default: "./package.json" },
+    });
+    assert.deepEqual(Object.keys(manifest.peerDependencies).sort(), [
+      "@angular/common",
+      "@angular/core",
+      "@blocknote/core",
+      "rxjs",
+    ]);
+    assert.equal(manifest.sideEffects, false);
     assert.ok(
       !manifestText.includes("workspace:"),
       "Unexpected workspace: reference",

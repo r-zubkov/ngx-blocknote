@@ -1,2 +1,2 @@
-// Public API symbols are added by the adapter implementation tasks.
+// This is the package root entry point. Export only supported adapter APIs here.
 export {};

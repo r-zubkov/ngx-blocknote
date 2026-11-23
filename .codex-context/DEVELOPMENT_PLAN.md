@@ -292,14 +292,23 @@ Apply the relevant conditions to each task:
 
 ### Stage 2 — Minimal Angular Adapter
 
-- [ ] **CORE-001 — Package the library and define the public entry point**
+- [x] **CORE-001 — Package the library and define the public entry point**
   - Dependencies: `WS-003`, `GOV-004`, `RENDER-001`.
   - Work: configure peer/dev dependencies, the APF entry point, assets, and
     `sideEffects`.
   - Acceptance: the package root imports in a consumer; no React/UI dependency
     is present.
   - Verification: build, dependency scan, and type fixture.
-  - Completion evidence: —
+  - Completion evidence: completed on 2026-11-23. The existing peer/dev
+    configuration, APF builder, and package assets met the task requirements.
+    `pnpm pack:check` built the production APF artifact and verified the root
+    ESM and declaration exports, peer names, and `sideEffects: false` in the
+    installed manifest. The packed consumer passed its package-root TypeScript
+    check, Node import, and SSR smoke. Its production dependency tree contained
+    no React, Taiga UI, Angular Material, or Angular CDK packages. The entry
+    point remains empty until the adapter exports are implemented. With
+    Corepack, `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test`,
+    and `pnpm e2e --project=chromium` also passed.
 
 - [ ] **CORE-002 — Implement the editor host component**
   - Dependencies: `CORE-001`.
