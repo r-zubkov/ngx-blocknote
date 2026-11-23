@@ -1,7 +1,7 @@
 # Codex entrypoint
 
-Current repository scope: build only the Angular adapter
-`@username/ngx-blocknote` on top of `@blocknote/core`.
+Current repository scope: build only the Angular adapter `ngx-blocknote` on top
+of `@blocknote/core`.
 
 Before making changes, read:
 

@@ -131,6 +131,15 @@ dist
 # pnpm
 .pnpm-store
 
+# npm cache used by sandboxed development environments
+.npm-cache/
+
+# Corepack cache used by sandboxed development environments
+.corepack/
+
+# Angular CLI cache
+.angular/
+
 # yarn v3
 .pnp.*
 .yarn/*

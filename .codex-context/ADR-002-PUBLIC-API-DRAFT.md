@@ -1,0 +1,213 @@
+# ADR-002: Public Angular API draft
+
+Status: accepted for the host, events, context, and signal adapter; renderer
+factories remain provisional until `RENDER-001`
+
+Date: 2026-11-23
+
+## Context
+
+The first public API must preserve all three BlockNote schema generics, keep the
+editor caller-owned, and avoid document two-way binding. Angular custom
+renderers also need a naming and context direction before the synchronous
+rendering spike, but their factory signatures cannot be frozen before that
+spike proves the DOM and teardown model.
+
+## Host component
+
+The standalone host component is named `NgxBlockNoteComponent` and uses the
+selector `ngx-blocknote`. It has `OnPush` change detection and no dependency on
+a UI component library.
+
+Its public inputs are:
+
+- `editor`, required: the caller-owned
+  `BlockNoteEditor<BSchema, ISchema, SSchema>` to mount;
+- `editable`, optional: when supplied, it updates `editor.isEditable`; when
+  omitted, it leaves the editor's current editable state unchanged.
+
+The host does not accept document content, does not create the editor, and does
+not destroy it. Initial content remains an editor-creation option. Replacing
+`editor` causes exact teardown of the old mount and listeners before the new
+instance is bound.
+
+The intended declaration shape is:
+
+```ts
+export class NgxBlockNoteComponent<
+  BSchema extends BlockSchema = DefaultBlockSchema,
+  ISchema extends InlineContentSchema = DefaultInlineContentSchema,
+  SSchema extends StyleSchema = DefaultStyleSchema,
+> {
+  readonly editor = input.required<
+    BlockNoteEditor<BSchema, ISchema, SSchema>
+  >();
+  readonly editable = input<boolean | undefined>(undefined);
+
+  readonly contentChange = output<
+    NgxBlockNoteChangeEvent<BSchema, ISchema, SSchema>
+  >();
+  readonly selectionChange = output<
+    NgxBlockNoteSelectionChangeEvent<BSchema, ISchema, SSchema>
+  >();
+  readonly focusChange = output<
+    NgxBlockNoteFocusChangeEvent<BSchema, ISchema, SSchema>
+  >();
+}
+```
+
+## Event payloads
+
+Outputs use adapter-owned payload names while deriving their callback context
+from the installed public `@blocknote/core` types. This prevents the adapter
+from duplicating upstream change or focus payload definitions.
+
+```ts
+type ChangeContext<
+  BSchema extends BlockSchema,
+  ISchema extends InlineContentSchema,
+  SSchema extends StyleSchema,
+> = Parameters<
+  Parameters<BlockNoteEditor<BSchema, ISchema, SSchema>["onChange"]>[0]
+>[1];
+
+type FocusContext<
+  BSchema extends BlockSchema,
+  ISchema extends InlineContentSchema,
+  SSchema extends StyleSchema,
+> = Parameters<
+  Parameters<BlockNoteEditor<BSchema, ISchema, SSchema>["onFocusChange"]>[0]
+>[1];
+
+export type NgxBlockNoteChangeEvent<
+  BSchema extends BlockSchema,
+  ISchema extends InlineContentSchema,
+  SSchema extends StyleSchema,
+> = ChangeContext<BSchema, ISchema, SSchema> & {
+  editor: BlockNoteEditor<BSchema, ISchema, SSchema>;
+};
+
+export interface NgxBlockNoteSelectionChangeEvent<
+  BSchema extends BlockSchema,
+  ISchema extends InlineContentSchema,
+  SSchema extends StyleSchema,
+> {
+  editor: BlockNoteEditor<BSchema, ISchema, SSchema>;
+}
+
+export type NgxBlockNoteFocusChangeEvent<
+  BSchema extends BlockSchema,
+  ISchema extends InlineContentSchema,
+  SSchema extends StyleSchema,
+> = FocusContext<BSchema, ISchema, SSchema> & {
+  editor: BlockNoteEditor<BSchema, ISchema, SSchema>;
+};
+```
+
+`contentChange` carries BlockNote's typed `getChanges` callback rather than
+eagerly calculating changes for consumers that do not need them.
+
+## Store-to-signal adapter
+
+The generic adapter is named `toBlockNoteSignal`. It accepts the public store
+shape needed by the adapter rather than an upstream internal store class:
+
+```ts
+export interface ReadableBlockNoteStore<State> {
+  getState(): State;
+  subscribe(listener: (state: State) => void): () => void;
+}
+
+export interface BlockNoteSignalOptions<State, Selected> {
+  selector: (state: State) => Selected;
+  equal?: ValueEqualityFn<Selected>;
+  injector?: Injector;
+}
+
+export function toBlockNoteSignal<State, Selected>(
+  store: ReadableBlockNoteStore<State>,
+  options: BlockNoteSignalOptions<State, Selected>,
+): Signal<Selected>;
+```
+
+The signal is initialized synchronously from `getState()`, uses `Object.is` when
+`equal` is omitted, and unsubscribes through `DestroyRef`. The optional
+`injector` supports creation outside an immediate injection context. No
+feature-specific store helpers are part of the initial API.
+
+## Scoped editor context
+
+`NgxBlockNoteComponent` provides an instance-local context. Consumers retrieve
+the nearest host's editor through:
+
+```ts
+export function injectBlockNoteEditor<
+  BSchema extends BlockSchema = DefaultBlockSchema,
+  ISchema extends InlineContentSchema = DefaultInlineContentSchema,
+  SSchema extends StyleSchema = DefaultStyleSchema,
+>(): Signal<BlockNoteEditor<BSchema, ISchema, SSchema>>;
+```
+
+The returned signal changes when the host input changes. Calling the helper
+without a host provider throws an error that names `NgxBlockNoteComponent`.
+Each host owns its provider, so nested editors cannot share context state.
+
+The internal context also carries the host's `EnvironmentInjector` for Angular
+custom renderers. That internal carrier is not a public consumer service.
+
+## Provisional renderer API
+
+The intended factory names are:
+
+- `createAngularBlockSpec`;
+- `createAngularInlineContentSpec`;
+- `createAngularStyleSpec`.
+
+All renderer contexts will carry the typed editor, current typed block/inline
+content/style data, update callbacks, render mode, and deterministic teardown.
+Block and inline contexts additionally expose a content-DOM handoff when their
+content mode requires one. Layout blocks and frames extend the block context
+without exposing ProseMirror types to normal consumers.
+
+The component input mechanism, synchronous view creation strategy, exact
+`contentDOM` representation, external-HTML fallback, and whether
+`editor.elementRenderer` is required remain provisional. `RENDER-001` must
+decide them before any renderer factory is exported.
+
+## Export policy
+
+Only supported symbols are exported from `public-api.ts`. Internal injection
+tokens, mount coordination, view bookkeeping, and compatibility shims are not
+public. No public signature imports from an upstream `src` path or exposes
+React, React DOM, ProseMirror view internals, or `any`.
+
+## Compile examples to add in the workspace
+
+`WS-001` and later type-fixture tasks must compile both shapes below from the
+package root:
+
+```ts
+const defaultEditor = BlockNoteEditor.create();
+const defaultEditorInput: BlockNoteEditor<
+  DefaultBlockSchema,
+  DefaultInlineContentSchema,
+  DefaultStyleSchema
+> = defaultEditor;
+```
+
+```ts
+const customSchema = BlockNoteSchema.create().extend({
+  blockSpecs: { alert: alertBlockSpec },
+});
+const customEditor = BlockNoteEditor.create({ schema: customSchema });
+// The host input and every emitted event must retain typeof customEditor.
+```
+
+Neither fixture may use a public cast or an `any` escape hatch.
+
+## Consequences
+
+The MVP remains an uncontrolled editor host with typed observation APIs. The
+names above can be implemented independently of renderer internals, while the
+highest-risk renderer signatures remain changeable until they are tested in a
+real browser.

@@ -1,0 +1,15 @@
+ngx-blocknote
+Copyright 2026 ngx-blocknote contributors
+
+This project is an independent Angular adapter for BlockNote. It depends on and
+was developed with reference to the following upstream project:
+
+BlockNote
+Copyright the BlockNote contributors
+https://github.com/TypeCellOS/BlockNote
+Reference version: 0.57.0
+Reference commit: 75595c3702959a80e1d8e421411b96132ca29957
+License: Mozilla Public License 2.0
+
+BlockNote is a trademark of its respective owner. This project is not endorsed
+by or affiliated with the BlockNote maintainers.

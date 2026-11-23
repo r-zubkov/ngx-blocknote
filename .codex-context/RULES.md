@@ -2,7 +2,7 @@
 
 ## Scope
 
-- The only active deliverable is `@username/ngx-blocknote`.
+- The only active deliverable is `ngx-blocknote`.
 - It is an Angular adapter for the external, framework-agnostic
   `@blocknote/core`; do not fork or copy the engine.
 - Taiga UI, Angular Material, React, and other concrete UI integrations are not

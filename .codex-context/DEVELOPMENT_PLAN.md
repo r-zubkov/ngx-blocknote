@@ -14,7 +14,7 @@ This repository produces one package only:
 ```text
 @blocknote/core
         ↓
-@username/ngx-blocknote
+ngx-blocknote
 ```
 
 `@blocknote/core` is already framework-agnostic. It creates a
@@ -27,7 +27,7 @@ we do not port or fork the engine. We implement the Angular layer:
 - Angular renderers for custom blocks, inline content, and styles;
 - SSR-safe behavior;
 - Angular Package Format packaging;
-- critical tests, a demo, and a release pipeline.
+- critical tests, compile-checked usage examples, and a release pipeline.
 
 Taiga UI and Angular Material are outside this plan. Possible separate packages
 are documented only in `FUTURE_PACKAGES.md`.
@@ -48,8 +48,9 @@ Primary research sources:
    `0.57.x` peer range is tested against `0.57.0` and the latest available patch.
    A different minor requires a separate compatibility review.
 3. The toolchain is `pnpm` plus the official Angular workspace, without Nx.
-4. The workspace contains one `ngx-blocknote` library, one demo application,
-   and end-to-end tests.
+4. The repository root is the single publishable `ngx-blocknote` library.
+   Consumer and end-to-end fixtures live under `tests/` when required; no demo
+   application or nested package directory is part of the product structure.
 5. Public Angular components are standalone; state adapters use signals.
 6. The caller creates and owns the `BlockNoteEditor`. The host owns mounting,
    unmounting, and subscriptions, but it never destroys a caller-owned instance.
@@ -59,8 +60,7 @@ Primary research sources:
    editor mounts only in a browser.
 9. The package uses ESM and APF partial compilation; a React runtime dependency
    is forbidden.
-10. The actual npm scope replacing `@username` must be approved before creating
-    the package manifest and publishing.
+10. The package name is the unscoped `ngx-blocknote`; no npm scope is used.
 11. Yjs-specific APIs and a dedicated collaboration support matrix are outside
     the first release. Add them only when adapter-owned Yjs behavior exists.
 12. A dependency bot may open update PRs, but it may not automatically widen
@@ -85,7 +85,8 @@ Apply the relevant conditions to each task:
    and trivial wiring are not duplicated.
 4. Cleanup, SSR, change-detection, and accessibility implications are checked.
 5. Relevant package lint, typecheck, test, and build commands pass.
-6. Public APIs are documented and demonstrated in the demo application.
+6. Public APIs are documented and exercised by compile-checked consumer
+   examples.
 7. Package, API, and dependency changes are verified through a packed clean
    consumer.
 8. `Completion evidence` is recorded in the task.
@@ -101,16 +102,18 @@ Apply the relevant conditions to each task:
   - Completion evidence: research completed on 2026-11-23; findings are
     recorded in sections 1–2.
 
-- [ ] **GOV-001 — Approve the npm scope**
+- [x] **GOV-001 — Approve the package name**
   - Dependencies: none; blocks the manifest and publishing.
-  - Work: choose the replacement for `@username`, verify scope ownership, and
-    check availability of `@scope/ngx-blocknote`.
+  - Work: choose the package name and check its registry availability.
   - Acceptance: the exact name is recorded in the plan or ADR. The manifest is
     created later in `WS-001`.
-  - Verification: `npm whoami`, `npm view @scope/ngx-blocknote`.
-  - Completion evidence: —
+  - Verification: `npm view ngx-blocknote name version --json`.
+  - Completion evidence: on 2026-11-23, the user approved the unscoped package
+    name `ngx-blocknote`; `npm view ngx-blocknote name version --json` returned
+    `E404 Not Found`, confirming that no package currently exists under that
+    name. npm authentication is intentionally deferred until publishing.
 
-- [ ] **GOV-002 — Define the support matrix**
+- [x] **GOV-002 — Define the support matrix**
   - Dependencies: `RES-001`.
   - Work: select build/minimum/maximum versions for Angular, Node, TypeScript,
     and RxJS; record BlockNote `0.57.0` plus the latest `0.57.x`.
@@ -118,18 +121,29 @@ Apply the relevant conditions to each task:
     ADR. The jobs themselves are implemented in `WS-004` after the workspace
     exists.
   - Verification: compare peer metadata with official compatibility tables.
-  - Completion evidence: —
+  - Completion evidence: accepted `ADR-001-SUPPORT-MATRIX.md` on 2026-11-23
+    and revised it after the user selected the latest stable Angular line. The
+    matrix supports Angular `>=22.3.0 <23.0.0`, officially compatible Node.js
+    releases, Angular-controlled TypeScript `6.0.x`, RxJS `^7.4.0`, and
+    `@blocknote/core >=0.57.0 <0.58.0`. The ADR defines minimum, development,
+    maximum, and future CI boundary jobs. Verification reviewed Angular's
+    official compatibility table and npm metadata; `@blocknote/core@0.57.0`
+    was both the minimum and latest published `0.57.x` on 2026-11-23.
 
-- [ ] **GOV-003 — Establish licensing and attribution**
+- [x] **GOV-003 — Establish licensing and attribution**
   - Dependencies: `RES-001`.
   - Work: confirm MPL-2.0, add NOTICE, document the upstream reference, and
     define file-level attribution rules for any adapted upstream code.
   - Acceptance: LICENSE/NOTICE and file-level attribution rules are prepared.
     Tarball inclusion is verified later in `WS-005`.
   - Verification: legal checklist and file-content review.
-  - Completion evidence: —
+  - Completion evidence: on 2026-11-23, confirmed that the root `LICENSE` is
+    the MPL-2.0 text, added a root `NOTICE` identifying BlockNote `0.57.0` and
+    commit `75595c3702959a80e1d8e421411b96132ca29957`, and documented
+    file-level rules in `.codex-context/ATTRIBUTION.md`. Tarball inclusion
+    remains assigned to `WS-005`.
 
-- [ ] **GOV-004 — Approve the public Angular API draft**
+- [x] **GOV-004 — Approve the public Angular API draft**
   - Dependencies: `GOV-002`.
   - Work: choose names for the host component, event payloads, editor/store
     helpers, renderer contexts, and custom-spec factories.
@@ -138,20 +152,35 @@ Apply the relevant conditions to each task:
     `any`.
   - Verification: API ADR and TypeScript sketches. Real fixtures are created
     after `WS-001`.
-  - Completion evidence: —
+  - Completion evidence: accepted `ADR-002-PUBLIC-API-DRAFT.md` on 2026-11-23.
+    It fixes `NgxBlockNoteComponent`/`ngx-blocknote`, required editor and
+    optional editable inputs, typed content/selection/focus outputs,
+    `toBlockNoteSignal`, and `injectBlockNoteEditor`. TypeScript sketches retain
+    BSchema/ISchema/SSchema without `any`. Renderer factory names and contexts
+    are recorded but their DOM/view signatures remain explicitly provisional
+    until `RENDER-001`.
 
 ### Stage 1 — Workspace and Quality Gates
 
-- [ ] **WS-001 — Create the Angular workspace**
+- [x] **WS-001 — Create the Angular workspace**
   - Dependencies: `GOV-001`, `GOV-002`.
-  - Work: configure `pnpm`, a strict Angular workspace, one
-    `packages/ngx-blocknote` library, `apps/demo`, lockfile, and engines.
-  - Acceptance: clean frozen install, typecheck, and build work; no
-    Taiga/Material projects exist. Remaining root commands are added by
-    `WS-002`–`WS-005`, without empty placeholder scripts.
+  - Work: configure `pnpm`, a strict Angular workspace with the publishable
+    library at the repository root, lockfile, and engines.
+  - Acceptance: clean frozen install, typecheck, and build work; no nested
+    package, demo, Taiga, or Material project exists. Remaining root commands
+    are added by `WS-002`–`WS-005`, without empty placeholder scripts.
   - Verification: `pnpm install --frozen-lockfile`, `pnpm typecheck`,
     `pnpm build`.
-  - Completion evidence: —
+  - Completion evidence: on 2026-11-23, corrected the workspace to a single
+    root package with `src/public-api.ts`; no `apps/`, `packages/`, nested
+    package, or demo exists. The local toolchain is Angular framework/CLI/build
+    `22.3.0`, TypeScript `6.0.3`, RxJS `7.8.2`, and exact
+    `@blocknote/core@0.57.0`. The workspace uses the Angular 22
+    `@angular/build:library` builder. With sandbox-local Corepack state,
+    `corepack pnpm install --frozen-lockfile`, `corepack pnpm typecheck`, and
+    `corepack pnpm build` passed. The production build emitted APF partial
+    compilation to `dist/ngx-blocknote`. Dependency and source scans found no
+    React, Taiga UI, or Angular Material imports.
 
 - [ ] **RENDER-001 — Run an early synchronous Angular rendering spike**
   - Dependencies: `WS-001`, the draft from `GOV-004`.
@@ -278,8 +307,8 @@ Apply the relevant conditions to each task:
 
 - [ ] **CORE-008 — Complete the adapter MVP**
   - Dependencies: `CORE-003`–`CORE-007`.
-  - Work: add demo create/edit/read-only/events flows, README quick start, and a
-    packed clean-consumer application.
+  - Work: add create/edit/read-only/events flows to the packed clean-consumer
+    fixture and add the README quick start.
   - Acceptance: the consumer uses only `@blocknote/core` and `ngx-blocknote`;
     basic editing e2e passes; React is absent.
   - Verification: `pnpm pack:check` and Chromium MVP e2e.
@@ -339,8 +368,8 @@ component schemas.
 
 - [ ] **RENDER-007 — Complete the custom-schema milestone**
   - Dependencies: `RENDER-003`–`RENDER-006`.
-  - Work: add demo alert/mention/style/layout examples, README recipes, and
-    packed-consumer type tests.
+  - Work: add alert/mention/style/layout examples to the README and packed
+    consumer fixtures, plus packed-consumer type tests.
   - Acceptance: the custom schema is fully typed without public `any`; SSR is
     safe; route teardown leaves no views.
   - Verification: pack fixture compile, Chromium e2e, and leak assertion.
@@ -390,8 +419,8 @@ schemas.
   - Work: document installation, ownership, inputs/outputs/signals, custom
     schemas, SSR, and version support.
   - Acceptance: every public feature has a compile-checked runnable example.
-  - Verification: snippets compile in the demo/consumer; no separate docs test
-    suite is created.
+  - Verification: snippets compile in the consumer fixture; no separate docs
+    test suite is created.
   - Completion evidence: —
 
 - [ ] **REL-001 — Publish the prerelease**

@@ -1,13 +1,13 @@
 # Future package ideas — not active
 
-The following names are possibilities only:
+The following unscoped names are possibilities only:
 
-- `@username/ngx-blocknote-taiga`
-- `@username/ngx-blocknote-material`
+- `ngx-blocknote-taiga`
+- `ngx-blocknote-material`
 
 They are not part of the current repository scope, workspace, CI, Definition of
-Done, or release plan. It is not yet decided whether either package is needed or
-whether it would live here or in a separate repository.
+Done, or release plan. If activated, each package belongs in its own repository;
+it must not be added to this single-package repository.
 
 Do not create source directories, manifests, dependencies, tests, or release
 automation for them until the user explicitly starts that project.
