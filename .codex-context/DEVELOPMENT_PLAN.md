@@ -246,8 +246,7 @@ Apply the relevant conditions to each task:
     verification. `pnpm install --frozen-lockfile`, `pnpm format:check`,
     `pnpm lint`, `pnpm typecheck`, and `pnpm build` also passed.
 
-- [ ] **WS-004 — Configure CI**
-  - Status: IN PROGRESS — 2026-11-23
+- [x] **WS-004 — Configure CI**
   - Dependencies: `WS-002`, `WS-003`.
   - Work: run frozen install, lint, typecheck, build, focused tests, and a
     Chromium smoke. Add only critical boundary jobs: minimum/maximum Angular
@@ -256,7 +255,7 @@ Apply the relevant conditions to each task:
     hacks; the `GOV-002` matrix actually runs. The pack job is added in
     `WS-005`.
   - Verification: successful CI run.
-  - Completion evidence (local only, 2026-11-23): `actionlint` 1.7.12
+  - Completion evidence (2026-11-23): `actionlint` 1.7.12
     validated `.github/workflows/ci.yml`. On Windows with Node.js 24.20.0 and
     pnpm 10.34.9, frozen install, format, lint, typecheck, `pnpm test`,
     `pnpm test:consumer --min-rxjs`, and `pnpm e2e --project=chromium`
@@ -265,8 +264,10 @@ Apply the relevant conditions to each task:
     `pnpm install --frozen-lockfile`, `pnpm build`, and
     `pnpm test:consumer --latest`, including the package-root typecheck and
     both Node/SSR smokes. The latest-range fixture resolved Angular 22.3.0,
-    BlockNote 0.57.0, RxJS 7.8.2, and TypeScript 6.0.3. The first successful
-    GitHub Actions run is still pending.
+    BlockNote 0.57.0, RxJS 7.8.2, and TypeScript 6.0.3. GitHub Actions passed
+    on commit `74ccd9e2e23262b9c3824a2e373fcd11dd62631d`: `Baseline checks`
+    completed successfully in 1 minute and `Latest supported consumer`
+    completed successfully in 35 seconds.
 
 - [ ] **WS-005 — Configure package and release tooling**
   - Dependencies: `WS-004`, `GOV-001`, `GOV-003`.
