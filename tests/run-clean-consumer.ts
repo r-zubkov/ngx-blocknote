@@ -1,14 +1,29 @@
 import { execFileSync } from "node:child_process";
-import { cpSync, mkdtempSync, rmSync } from "node:fs";
+import {
+  cpSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
 
 const pnpmCli = process.env["npm_execpath"];
 if (!pnpmCli) {
-  throw new Error("Run this fixture through pnpm test.");
+  throw new Error("Run this fixture through pnpm test:consumer.");
 }
 
-const require = createRequire(import.meta.url);
+const [boundary, ...extraArgs] = process.argv.slice(2);
+if (
+  extraArgs.length ||
+  (boundary !== undefined &&
+    boundary !== "--latest" &&
+    boundary !== "--min-rxjs")
+) {
+  throw new Error("Usage: pnpm test:consumer [--latest | --min-rxjs]");
+}
+
 const fixture = mkdtempSync(join(resolve("dist"), "clean-consumer-"));
 
 function runNode(args: string[]): void {
@@ -17,13 +32,30 @@ function runNode(args: string[]): void {
 
 try {
   cpSync("tests/clean-consumer", fixture, { recursive: true });
-  runNode([
-    pnpmCli,
-    "install",
-    "--no-frozen-lockfile",
-    "--prefer-offline",
-    "--ignore-scripts",
-  ]);
+  const manifestPath = join(fixture, "package.json");
+  const require = createRequire(manifestPath);
+
+  if (boundary) {
+    const manifest = JSON.parse(readFileSync(manifestPath, "utf8")) as {
+      dependencies: Record<string, string>;
+      devDependencies: Record<string, string>;
+    };
+    if (boundary === "--latest") {
+      for (const name of Object.keys(manifest.dependencies)) {
+        if (name.startsWith("@angular/")) {
+          manifest.dependencies[name] = ">=22.3.0 <23.0.0";
+        }
+      }
+      manifest.dependencies["@blocknote/core"] = "0.57.x";
+      manifest.dependencies["rxjs"] = "7.x";
+      manifest.devDependencies["typescript"] = "6.0.x";
+    } else {
+      manifest.dependencies["rxjs"] = "7.4.0";
+    }
+    writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
+  }
+
+  runNode([pnpmCli, "install", "--no-frozen-lockfile", "--ignore-scripts"]);
   runNode([require.resolve("typescript/bin/tsc"), "-p", "tsconfig.json"]);
   runNode(["--test", "smoke.test.ts"]);
 } finally {

@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Baseline checks
+            boundary: baseline
+            node: "24.20.0"
+          - name: Latest supported consumer
+            boundary: latest
+            node: "22.22.3"
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - if: matrix.boundary == 'baseline'
+        run: |
+          pnpm format:check
+          pnpm lint
+          pnpm typecheck
+      - if: matrix.boundary == 'baseline'
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Test, build, and check the baseline consumer
+        if: matrix.boundary == 'baseline'
+        run: pnpm test
+      - name: Check the minimum RxJS consumer
+        if: matrix.boundary == 'baseline'
+        run: pnpm test:consumer --min-rxjs
+      - name: Run the Chromium smoke
+        if: matrix.boundary == 'baseline'
+        run: pnpm e2e --project=chromium
+      - name: Build and check the latest supported consumer
+        if: matrix.boundary == 'latest'
+        run: |
+          pnpm build
+          pnpm test:consumer --latest

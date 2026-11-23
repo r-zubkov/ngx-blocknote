@@ -13,6 +13,7 @@
     "lint": "eslint src tests --max-warnings 0",
     "typecheck": "ngc -p tsconfig.lib.json --noEmit && ngc -p tests/render-spike/tsconfig.app.json --noEmit && tsc -p tests/tsconfig.json --noEmit",
     "test": "vitest run --config tests/vitest.config.ts && ng build ngx-blocknote && node tests/run-clean-consumer.ts",
+    "test:consumer": "node tests/run-clean-consumer.ts",
     "e2e": "ng build render-spike && playwright test --config tests/render-spike/playwright.config.ts",
     "build": "ng build ngx-blocknote"
   },

@@ -247,6 +247,7 @@ Apply the relevant conditions to each task:
     `pnpm lint`, `pnpm typecheck`, and `pnpm build` also passed.
 
 - [ ] **WS-004 — Configure CI**
+  - Status: IN PROGRESS — 2026-11-23
   - Dependencies: `WS-002`, `WS-003`.
   - Work: run frozen install, lint, typecheck, build, focused tests, and a
     Chromium smoke. Add only critical boundary jobs: minimum/maximum Angular
@@ -255,7 +256,17 @@ Apply the relevant conditions to each task:
     hacks; the `GOV-002` matrix actually runs. The pack job is added in
     `WS-005`.
   - Verification: successful CI run.
-  - Completion evidence: —
+  - Completion evidence (local only, 2026-11-23): `actionlint` 1.7.12
+    validated `.github/workflows/ci.yml`. On Windows with Node.js 24.20.0 and
+    pnpm 10.34.9, frozen install, format, lint, typecheck, `pnpm test`,
+    `pnpm test:consumer --min-rxjs`, and `pnpm e2e --project=chromium`
+    passed. `pnpm test` built the APF library and passed one browser smoke
+    and two Node/SSR smokes. A fresh source copy on Node.js 22.22.3 passed
+    `pnpm install --frozen-lockfile`, `pnpm build`, and
+    `pnpm test:consumer --latest`, including the package-root typecheck and
+    both Node/SSR smokes. The latest-range fixture resolved Angular 22.3.0,
+    BlockNote 0.57.0, RxJS 7.8.2, and TypeScript 6.0.3. The first successful
+    GitHub Actions run is still pending.
 
 - [ ] **WS-005 — Configure package and release tooling**
   - Dependencies: `WS-004`, `GOV-001`, `GOV-003`.
