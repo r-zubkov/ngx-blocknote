@@ -204,8 +204,7 @@ Apply the relevant conditions to each task:
     `pnpm typecheck`, and `pnpm build` also passed. A forbidden-dependency scan
     found no React, Tiptap React, Taiga UI, or Angular Material imports.
 
-- [ ] **WS-002 — Configure formatting, linting, and typechecking**
-  - Status: IN PROGRESS — 2026-11-23
+- [x] **WS-002 — Configure formatting, linting, and typechecking**
   - Dependencies: `WS-001`.
   - Work: configure a formatter, Angular/template ESLint, strict compiler flags,
     and forbidden imports for React and UI libraries.
@@ -213,7 +212,17 @@ Apply the relevant conditions to each task:
     deep imports. Separate negative fixtures are unnecessary.
   - Verification: root quality commands and one intentionally forbidden import
     while validating the rule.
-  - Completion evidence: —
+  - Completion evidence: on 2026-11-23, configured Prettier and ESLint for
+    TypeScript and inline/external Angular templates. The root typecheck
+    checks the library, browser spike, and Playwright files without emitting
+    output, with strict Angular template checks and unchecked index access
+    enabled. Using workspace-local Corepack state, `corepack pnpm install
+    --frozen-lockfile`, `corepack pnpm format:check`, `corepack pnpm lint`,
+    `corepack pnpm typecheck`, and `corepack pnpm build` passed. The existing
+    `corepack pnpm spike:render` passed (one Chromium test). In-memory ESLint
+    probes rejected React and UI imports, package internals, and fixture
+    imports that bypass the library entry point. Public entry points passed
+    and malformed bindings triggered lint in both template modes.
 
 - [ ] **WS-003 — Configure minimal test infrastructure**
   - Dependencies: `WS-001`, `WS-002`.

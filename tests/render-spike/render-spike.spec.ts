@@ -20,7 +20,9 @@ test("creates, updates, exports, and destroys a synchronous Angular block view",
   await page.getByRole("button", { name: "Insert" }).click();
   const block = page.locator(".angular-spike[data-render-mode='live']");
   await expect(block).toHaveAttribute("data-tone", "info");
-  await expect(block.locator("[data-content-dom]")).toContainText("Angular content");
+  await expect(block.locator("[data-content-dom]")).toContainText(
+    "Angular content",
+  );
   const instanceId = await block.getAttribute("data-instance");
   expect(instanceId).not.toBeNull();
   await expect(metrics).toHaveAttribute("data-live-created", "1");

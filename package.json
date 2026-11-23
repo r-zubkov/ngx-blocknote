@@ -9,7 +9,9 @@
   "scripts": {
     "ng": "ng",
     "spike:render": "ng build render-spike && playwright test --config tests/render-spike/playwright.config.ts",
-    "typecheck": "ng build ngx-blocknote --configuration development",
+    "format:check": "prettier --check \"*.json\" eslint.config.mjs \"{src,tests}/**/*.{ts,html,css,json}\"",
+    "lint": "eslint src tests --max-warnings 0",
+    "typecheck": "ngc -p tsconfig.lib.json --noEmit && ngc -p tests/render-spike/tsconfig.app.json --noEmit && tsc -p tests/render-spike/tsconfig.node.json --noEmit",
     "build": "ng build ngx-blocknote"
   },
   "peerDependencies": {
@@ -33,9 +35,15 @@
     "@angular/core": "22.3.0",
     "@angular/platform-browser": "22.3.0",
     "@blocknote/core": "0.57.0",
+    "@eslint/js": "10.0.1",
     "@playwright/test": "1.65.1",
+    "@types/node": "24.19.2",
+    "angular-eslint": "22.8.0",
+    "eslint": "10.15.0",
+    "prettier": "3.10.1",
     "rxjs": "7.8.2",
     "typescript": "6.0.3",
+    "typescript-eslint": "8.73.0",
     "zone.js": "0.16.3"
   },
   "pnpm": {

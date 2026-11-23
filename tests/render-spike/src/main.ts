@@ -1,6 +1,7 @@
 import "zone.js";
 
 import {
+  AfterViewInit,
   ApplicationRef,
   ChangeDetectionStrategy,
   Component,
@@ -11,6 +12,7 @@ import {
   OnDestroy,
   ViewChild,
   createComponent,
+  inject,
   input,
   signal,
 } from "@angular/core";
@@ -103,11 +105,14 @@ function createAngularView(
   componentRef.setInput("tone", tone);
   componentRef.changeDetectorRef.detectChanges();
 
-  const contentDOM = hostElement.querySelector<HTMLElement>("[data-content-dom]");
+  const contentDOM =
+    hostElement.querySelector<HTMLElement>("[data-content-dom]");
   if (contentDOM === null) {
     applicationRef.detachView(componentRef.hostView);
     componentRef.destroy();
-    throw new Error("The Angular renderer did not create its contentDOM synchronously.");
+    throw new Error(
+      "The Angular renderer did not create its contentDOM synchronously.",
+    );
   }
 
   counters.markCreated(mode);
@@ -196,10 +201,7 @@ function createSpikeEditor(
   environmentInjector: EnvironmentInjector,
   counters: RenderSpikeCounters,
 ) {
-  const angularAlert = createAngularAlertSpec(
-    environmentInjector,
-    counters,
-  );
+  const angularAlert = createAngularAlertSpec(environmentInjector, counters);
   const schema = BlockNoteSchema.create({
     blockSpecs: { ...defaultBlockSpecs, angularAlert },
   });
@@ -242,14 +244,28 @@ function createSpikeEditor(
   `,
   template: `
     <div class="controls">
-      <button type="button" (click)="insertAlert()" [disabled]="!ready()">Insert</button>
-      <button type="button" (click)="updateAlert()" [disabled]="alertId === undefined">
+      <button type="button" (click)="insertAlert()" [disabled]="!ready()">
+        Insert
+      </button>
+      <button
+        type="button"
+        (click)="updateAlert()"
+        [disabled]="alertId === undefined"
+      >
         Update
       </button>
-      <button type="button" (click)="exportAlert()" [disabled]="alertId === undefined">
+      <button
+        type="button"
+        (click)="exportAlert()"
+        [disabled]="alertId === undefined"
+      >
         Export
       </button>
-      <button type="button" (click)="removeAlert()" [disabled]="alertId === undefined">
+      <button
+        type="button"
+        (click)="removeAlert()"
+        [disabled]="alertId === undefined"
+      >
         Remove
       </button>
     </div>
@@ -269,28 +285,20 @@ function createSpikeEditor(
     <output data-testid="external-html">{{ externalHTML() }}</output>
   `,
 })
-class RenderSpikeRootComponent implements OnDestroy {
+class RenderSpikeRootComponent implements AfterViewInit, OnDestroy {
   @ViewChild("editorHost", { static: true })
   private readonly editorHost!: ElementRef<HTMLElement>;
 
-  protected readonly counters: RenderSpikeCounters;
+  protected readonly counters = inject(RenderSpikeCounters);
   protected readonly elementRendererIsNull = signal(false);
   protected readonly externalHTML = signal("");
   protected readonly ready = signal(false);
   protected alertId: string | undefined;
 
-  private readonly editor: ReturnType<typeof createSpikeEditor>;
-
-  constructor(
-    environmentInjector: EnvironmentInjector,
-    counters: RenderSpikeCounters,
-  ) {
-    this.counters = counters;
-    this.editor = createSpikeEditor(
-      environmentInjector,
-      counters,
-    );
-  }
+  private readonly editor = createSpikeEditor(
+    inject(EnvironmentInjector),
+    this.counters,
+  );
 
   ngAfterViewInit(): void {
     this.editor.mount(this.editorHost.nativeElement);
@@ -307,9 +315,20 @@ class RenderSpikeRootComponent implements OnDestroy {
       return;
     }
 
+    const [firstBlock] = this.editor.document;
+    if (firstBlock === undefined) {
+      throw new Error("The spike editor is missing its initial block.");
+    }
+
     const [inserted] = this.editor.insertBlocks(
-      [{ type: "angularAlert", props: { tone: "info" }, content: "Angular content" }],
-      this.editor.document[0],
+      [
+        {
+          type: "angularAlert",
+          props: { tone: "info" },
+          content: "Angular content",
+        },
+      ],
+      firstBlock,
       "after",
     );
     if (inserted === undefined) {
@@ -334,7 +353,9 @@ class RenderSpikeRootComponent implements OnDestroy {
 
     const block = this.editor.getBlock(this.alertId);
     if (block === undefined) {
-      throw new Error("The spike block is missing before external HTML export.");
+      throw new Error(
+        "The spike block is missing before external HTML export.",
+      );
     }
 
     this.externalHTML.set(this.editor.blocksToHTMLLossy([block]));
