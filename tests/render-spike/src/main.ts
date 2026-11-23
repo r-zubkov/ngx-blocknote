@@ -371,6 +371,12 @@ class RenderSpikeRootComponent implements AfterViewInit, OnDestroy {
   }
 }
 
-bootstrapApplication(RenderSpikeRootComponent).catch((error: unknown) => {
+const app = new URLSearchParams(location.search).has("editor-host")
+  ? import("./editor-host-fixture").then(({ bootstrapEditorHostFixture }) =>
+      bootstrapEditorHostFixture(),
+    )
+  : bootstrapApplication(RenderSpikeRootComponent);
+
+app.catch((error: unknown) => {
   console.error(error);
 });

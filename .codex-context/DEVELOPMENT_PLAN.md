@@ -310,7 +310,7 @@ Apply the relevant conditions to each task:
     Corepack, `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test`,
     and `pnpm e2e --project=chromium` also passed.
 
-- [ ] **CORE-002 — Implement the editor host component**
+- [x] **CORE-002 — Implement the editor host component**
   - Dependencies: `CORE-001`.
   - Work: create a standalone component with a required editor input and a
     dedicated mount element; mount after browser DOM exists and unmount on
@@ -318,7 +318,21 @@ Apply the relevant conditions to each task:
   - Acceptance: exactly one mount occurs; destroy removes DOM/listeners; the
     caller-owned editor can be mounted again.
   - Verification: one browser lifecycle test with a real editor.
-  - Completion evidence: —
+  - Completion evidence: completed on 2026-11-23. The standalone
+    `NgxBlockNoteComponent` is exported from the package root and has a
+    required, schema-generic editor input. Its browser render callback mounts
+    into a dedicated element outside the Angular zone. Teardown calls the same
+    editor's `unmount()` outside the zone and preserves caller ownership.
+    `corepack pnpm e2e --project=chromium` passed both scenarios. The host
+    scenario binds a custom-schema editor and verifies one mount and one
+    unmount per host, DOM removal, and reuse of the same editor.
+    `corepack pnpm format:check`, `corepack pnpm lint`,
+    `corepack pnpm typecheck`, `corepack pnpm build`, `corepack pnpm test`,
+    and `corepack pnpm pack:check` passed. The clean Angular consumer
+    typechecked the installed package using bundler resolution and loaded the
+    exported component in Node with Angular's JIT compiler. The tarball
+    contains the FESM source map emitted for the component and passed the
+    production dependency scan.
 
 - [ ] **CORE-003 — Support editor swapping and editable state**
   - Dependencies: `CORE-002`.

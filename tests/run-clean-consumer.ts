@@ -53,6 +53,7 @@ function packLibrary(pnpmCli: string): void {
     "LICENSE",
     "NOTICE",
     "fesm2022/ngx-blocknote.mjs",
+    "fesm2022/ngx-blocknote.mjs.map",
     "package.json",
     "types/ngx-blocknote.d.ts",
   ]);

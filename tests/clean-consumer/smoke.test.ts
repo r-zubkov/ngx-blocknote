@@ -12,7 +12,10 @@ test("imports the installed package root in Node without a browser DOM", async (
     relative(fixturePath, installedPath).startsWith(`node_modules${sep}`),
     `Expected a fixture-local install, got ${installedPath}`,
   );
-  await import("ngx-blocknote");
+  // Plain Node has no Angular linker, so load the JIT compiler for the APF build.
+  await import("@angular/compiler");
+  const { NgxBlockNoteComponent } = await import("ngx-blocknote");
+  assert.equal(typeof NgxBlockNoteComponent, "function");
 });
 
 test("renders an Angular consumer on the server", async () => {

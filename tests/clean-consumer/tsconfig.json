@@ -1,9 +1,10 @@
 {
   "compilerOptions": {
-    "module": "nodenext",
+    "module": "esnext",
+    "moduleResolution": "bundler",
     "strict": true,
     "types": ["node"],
     "noEmit": true
   },
-  "files": ["smoke.test.ts"]
+  "files": ["smoke.test.ts", "styles.d.ts"]
 }
