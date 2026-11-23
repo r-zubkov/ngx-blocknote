@@ -6,5 +6,5 @@
     "types": ["node"],
     "noEmit": true
   },
-  "files": ["smoke.test.ts", "styles.d.ts"]
+  "files": ["event-types.ts", "smoke.test.ts", "styles.d.ts"]
 }

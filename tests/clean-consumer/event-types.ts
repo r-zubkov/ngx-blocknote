@@ -1,0 +1,61 @@
+import type { OutputEmitterRef } from "@angular/core";
+import {
+  BlockNoteEditor,
+  BlockNoteSchema,
+  createInlineContentSpec,
+  defaultBlockSpecs,
+  defaultInlineContentSpecs,
+  defaultStyleSpecs,
+} from "@blocknote/core";
+import type {
+  NgxBlockNoteChangeEvent,
+  NgxBlockNoteComponent,
+  NgxBlockNoteFocusChangeEvent,
+  NgxBlockNoteSelectionChangeEvent,
+} from "ngx-blocknote";
+
+type Equal<A, B> =
+  (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2
+    ? true
+    : false;
+type Assert<T extends true> = T;
+type Payload<T> = T extends OutputEmitterRef<infer Event> ? Event : never;
+
+export const defaultEditor = BlockNoteEditor.create();
+const schema = BlockNoteSchema.create({
+  blockSpecs: { paragraph: defaultBlockSpecs.paragraph },
+  inlineContentSpecs: {
+    ...defaultInlineContentSpecs,
+    mention: createInlineContentSpec(
+      { type: "mention", propSchema: {}, content: "none" },
+      { render: () => ({ dom: document.createElement("span") }) },
+    ),
+  },
+  styleSpecs: { bold: defaultStyleSpecs.bold },
+});
+export const customEditor = BlockNoteEditor.create({ schema });
+
+type B = typeof schema.blockSchema;
+type I = typeof schema.inlineContentSchema;
+type S = typeof schema.styleSchema;
+type CustomHost = NgxBlockNoteComponent<B, I, S>;
+type DefaultChange = Payload<NgxBlockNoteComponent["contentChange"]>;
+type CustomChange = Payload<CustomHost["contentChange"]>;
+type CustomSelection = Payload<CustomHost["selectionChange"]>;
+type CustomFocus = Payload<CustomHost["focusChange"]>;
+type UpstreamChange = Parameters<
+  Parameters<typeof customEditor.onChange>[0]
+>[1];
+
+export type EventTypeChecks = [
+  Assert<Equal<DefaultChange["editor"], typeof defaultEditor>>,
+  Assert<Equal<CustomChange, NgxBlockNoteChangeEvent<B, I, S>>>,
+  Assert<Equal<CustomSelection, NgxBlockNoteSelectionChangeEvent<B, I, S>>>,
+  Assert<Equal<CustomFocus, NgxBlockNoteFocusChangeEvent<B, I, S>>>,
+  Assert<Equal<CustomChange["editor"], typeof customEditor>>,
+  Assert<Equal<CustomSelection["editor"], typeof customEditor>>,
+  Assert<Equal<CustomFocus["editor"], typeof customEditor>>,
+  Assert<Equal<CustomChange["getChanges"], UpstreamChange["getChanges"]>>,
+  Assert<Equal<CustomFocus["focused"], boolean>>,
+  Assert<Equal<CustomFocus["event"], FocusEvent>>,
+];

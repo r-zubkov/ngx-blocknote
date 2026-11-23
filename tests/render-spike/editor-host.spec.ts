@@ -1,5 +1,38 @@
 import { expect, test } from "../playwright-fixture";
 
+test("emits editor events and unsubscribes on swap and destroy", async ({
+  page,
+}) => {
+  await page.goto("/?editor-host");
+
+  const editor = page.locator("ngx-blocknote .bn-editor");
+  const events = page.getByTestId("events");
+  const swap = page.getByRole("button", { name: "Use alternate" });
+  await expect(events).toHaveAttribute("data-original-listeners", "3");
+  await editor.focus();
+  await expect(events).toHaveAttribute("data-focus", "true:focus");
+  await page.keyboard.press("End");
+  await expect(events).toHaveAttribute("data-selection", /^[1-9]\d*$/);
+  await page.keyboard.type("!");
+  await expect(events).toHaveAttribute("data-content", "1");
+  await expect(events).toHaveAttribute("data-changes", "update:paragraph");
+  await swap.focus();
+  await expect(events).toHaveAttribute("data-focus", "false:blur");
+
+  await swap.click();
+  await expect(editor).toHaveText("Alternate content");
+  await expect(events).toHaveAttribute("data-original-listeners", "0");
+  await expect(events).toHaveAttribute("data-alternate-listeners", "3");
+  await page.getByRole("button", { name: "Edit original" }).click();
+  await expect(events).toHaveAttribute("data-content", "1");
+  await editor.focus();
+  await expect(events).toHaveAttribute("data-focus", "true:focus");
+
+  await page.getByRole("button", { name: "Remove host" }).click();
+  await expect(editor).toHaveCount(0);
+  await expect(events).toHaveAttribute("data-alternate-listeners", "0");
+});
+
 test("unmounts the caller-owned editor and mounts it again in a fresh host", async ({
   page,
 }) => {

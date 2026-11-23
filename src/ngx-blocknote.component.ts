@@ -6,6 +6,7 @@ import {
   ElementRef,
   inject,
   input,
+  output,
   untracked,
   viewChild,
 } from "@angular/core";
@@ -18,6 +19,11 @@ import type {
   InlineContentSchema,
   StyleSchema,
 } from "@blocknote/core";
+import type {
+  NgxBlockNoteChangeEvent,
+  NgxBlockNoteFocusChangeEvent,
+  NgxBlockNoteSelectionChangeEvent,
+} from "./ngx-blocknote.events";
 
 /** Hosts the currently supplied caller-owned BlockNote editor. */
 @Component({
@@ -37,16 +43,34 @@ export class NgxBlockNoteComponent<
   /** When undefined, leaves the caller's editable state as it is. */
   readonly editable = input<boolean>();
 
+  /** Emits on document changes with a lazy getChanges callback. */
+  readonly contentChange =
+    output<NgxBlockNoteChangeEvent<BSchema, ISchema, SSchema>>();
+
+  /** Emits when the cursor or selection changes. */
+  readonly selectionChange =
+    output<NgxBlockNoteSelectionChangeEvent<BSchema, ISchema, SSchema>>();
+
+  /** Emits when the editor's content area gains or loses DOM focus. */
+  readonly focusChange =
+    output<NgxBlockNoteFocusChangeEvent<BSchema, ISchema, SSchema>>();
+
   private readonly mountPoint =
     viewChild.required<ElementRef<HTMLDivElement>>("mountPoint");
 
   constructor() {
     const destroyRef = inject(DestroyRef);
     let mountedEditor: BlockNoteEditor<BSchema, ISchema, SSchema> | undefined;
+    let unsubscribe: (() => void)[] = [];
 
     const unmount = () => {
       const editor = mountedEditor;
       mountedEditor = undefined;
+      const listeners = unsubscribe;
+      unsubscribe = [];
+      for (const remove of listeners) {
+        remove();
+      }
       editor?.unmount();
     };
     destroyRef.onDestroy(unmount);
@@ -77,8 +101,28 @@ export class NgxBlockNoteComponent<
             }
           }
           if (swapping) {
-            mountedEditor = editor;
-            editor.mount(element);
+            try {
+              unsubscribe.push(
+                editor.onChange((editor, context) =>
+                  this.contentChange.emit({ editor, ...context }),
+                ),
+              );
+              unsubscribe.push(
+                editor.onSelectionChange((editor) =>
+                  this.selectionChange.emit({ editor }),
+                ),
+              );
+              unsubscribe.push(
+                editor.onFocusChange((editor, context) =>
+                  this.focusChange.emit({ editor, ...context }),
+                ),
+              );
+              mountedEditor = editor;
+              editor.mount(element);
+            } catch (error) {
+              unmount();
+              throw error;
+            }
           }
         });
       },

@@ -376,7 +376,7 @@ Apply the relevant conditions to each task:
     `corepack pnpm pack:check` passed, including the APF builds, clean-consumer
     typecheck, Node import, and SSR smokes.
 
-- [ ] **CORE-004 — Add typed outputs**
+- [x] **CORE-004 — Add typed outputs**
   - Dependencies: `CORE-003`.
   - Work: expose only useful consumer events: change with `getChanges`, selection
     change, and focus change. Do not add Angular outputs that duplicate normal
@@ -385,7 +385,18 @@ Apply the relevant conditions to each task:
     up; callbacks do not trigger unnecessary application-wide change detection.
   - Verification: one type fixture and one integration scenario with cleanup
     assertions.
-  - Completion evidence: —
+  - Completion evidence: completed on 2026-11-23. The host forwards public
+    BlockNote content, selection, and content-area focus events through Angular
+    outputs without forcing change detection. It preserves the lazy
+    `getChanges` callback and unsubscribes before unmounting on replacement
+    or destruction. The clean-consumer type fixture checks package-root
+    payload types for default and custom schemas and preserves the typing of
+    `getChanges`. `corepack pnpm e2e --project=chromium` passed all four
+    scenarios, including event delivery and teardown before unmount.
+    `corepack pnpm format:check`, `corepack pnpm lint`,
+    `corepack pnpm typecheck`, `corepack pnpm test`, and
+    `corepack pnpm pack:check` passed, including the APF builds, packed
+    consumer typecheck, Node import, and SSR smoke.
 
 - [ ] **CORE-005 — Implement the Store → Signal adapter**
   - Dependencies: `CORE-001`.
