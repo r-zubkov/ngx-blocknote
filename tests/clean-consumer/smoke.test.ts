@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { relative, sep } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -25,11 +26,16 @@ test("renders an Angular consumer on the server", async () => {
   const { bootstrapApplication } = await import("@angular/platform-browser");
   const { provideServerRendering, renderApplication } =
     await import("@angular/platform-server");
+  const { BlockNoteEditor } = await import("@blocknote/core");
+  const { NgxBlockNoteComponent } = await import("ngx-blocknote");
 
-  class ConsumerComponent {}
+  class ConsumerComponent {
+    readonly editor = BlockNoteEditor.create();
+  }
   Component({
     selector: "consumer-root",
-    template: "<main>Angular consumer SSR smoke</main>",
+    imports: [NgxBlockNoteComponent],
+    template: '<ngx-blocknote [editor]="editor" />',
   })(ConsumerComponent);
 
   const html = await renderApplication(
@@ -42,5 +48,25 @@ test("renders an Angular consumer on the server", async () => {
     { document: "<consumer-root></consumer-root>", url: "/" },
   );
 
-  assert.match(html, /<main>Angular consumer SSR smoke<\/main>/);
+  assert.match(html, /<ngx-blocknote[^>]*class="ngx-blocknote"/);
+  assert.match(html, /<div class="ngx-blocknote-mount"><\/div>/);
+  assert.doesNotMatch(html, /contenteditable|bn-editor/);
+});
+
+test("resolves the documented BlockNote stylesheet and font assets", async () => {
+  const css = await readFile(
+    new URL(import.meta.resolve("@blocknote/core/style.css")),
+    "utf8",
+  );
+  const fontUrl = new URL(
+    import.meta.resolve("@blocknote/core/fonts/inter.css"),
+  );
+  const fontCss = await readFile(fontUrl, "utf8");
+  assert.match(css, /\.bn-editor/);
+  const fontFiles = Array.from(fontCss.matchAll(/url\(["']?([^"')]+)["']?\)/g));
+  assert.ok(fontFiles.length > 0);
+  for (const [, path] of fontFiles) {
+    assert.ok(path);
+    assert.ok((await readFile(new URL(path, fontUrl))).length > 0);
+  }
 });

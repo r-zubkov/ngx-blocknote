@@ -32,7 +32,10 @@ import type {
   selector: "ngx-blocknote",
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: "<div #mountPoint></div><ng-content />",
+  host: { class: "ngx-blocknote" },
+  // SSR and hydration share this empty mount element. Angular never renders
+  // children inside it, so BlockNote owns its contents after the browser render.
+  template: '<div #mountPoint class="ngx-blocknote-mount"></div><ng-content />',
   providers: [
     {
       provide: BLOCK_NOTE_EDITOR_CONTEXT,
@@ -86,6 +89,7 @@ export class NgxBlockNoteComponent<
     };
     destroyRef.onDestroy(unmount);
 
+    // Render effects run only in the browser, after the host view is rendered.
     afterRenderEffect({
       mixedReadWrite: () => {
         const editor = this.editor();

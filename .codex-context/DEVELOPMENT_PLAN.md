@@ -440,7 +440,7 @@ Apply the relevant conditions to each task:
     packed consumer. `corepack pnpm format:check`, `corepack pnpm lint`, and
     `corepack pnpm typecheck` also passed.
 
-- [ ] **CORE-007 — Add styles, assets, and SSR behavior**
+- [x] **CORE-007 — Add styles, assets, and SSR behavior**
   - Dependencies: `CORE-002`.
   - Work: document core CSS/font imports, add structural classes, browser guards,
     a server placeholder, and hydration-safe mounting.
@@ -448,7 +448,20 @@ Apply the relevant conditions to each task:
     creates one editor; no global CSS reset is introduced.
   - Verification: Node import plus one SSR/hydration smoke; CSS presence is
     checked by pack-check.
-  - Completion evidence: —
+  - Completion evidence: completed on 2026-11-24. The host renders an empty
+    mount element on the server and mounts the caller-owned editor in a
+    browser-only render effect. The README documents the structural classes and
+    consumer imports for the upstream CSS and Inter fonts. The adapter ships no
+    global stylesheet. `corepack pnpm e2e --project=chromium` passed all six
+    scenarios. The hydration smoke verified reuse of the server mount element,
+    exactly one editor mount, and a read-only toggle without remounting.
+    `corepack pnpm test` passed four browser tests, built the APF library, and
+    passed three clean-consumer smoke tests. `corepack pnpm pack:check` passed
+    and verified README inclusion, Node import without a browser DOM, Angular
+    SSR of the installed host, and resolution of the upstream stylesheet and
+    font files in the packed consumer. `corepack pnpm install --frozen-lockfile`,
+    `corepack pnpm format:check`, `corepack pnpm lint`, and
+    `corepack pnpm typecheck` passed.
 
 - [ ] **CORE-008 — Complete the adapter MVP**
   - Dependencies: `CORE-003`–`CORE-007`.

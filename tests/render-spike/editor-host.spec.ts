@@ -1,5 +1,40 @@
 import { expect, test } from "../playwright-fixture";
 
+test("hydrates the server mount element and mounts one editor", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    // Store the SSR node before the deferred Angular scripts execute.
+    const observer = new MutationObserver(() => {
+      const mount = document.querySelector(".ngx-blocknote-mount");
+      if (mount) {
+        Reflect.set(window, "serverMount", mount);
+        observer.disconnect();
+      }
+    });
+    observer.observe(document, { childList: true, subtree: true });
+  });
+
+  const response = await page.goto("/hydration");
+  expect(response?.ok()).toBe(true);
+  const html = await response?.text();
+  expect(html).toMatch(/<render-spike-root[^>]*\bngh="/);
+  expect(html).toContain('class="ngx-blocknote-mount"></div>');
+  expect(html).not.toContain("bn-editor");
+  const mount = page.locator(".ngx-blocknote-mount");
+  const editor = page.locator("ngx-blocknote .bn-editor");
+  await expect(editor).toHaveText("Hydrated editor");
+  await expect(editor).toHaveCount(1);
+  expect(
+    await mount.evaluate(
+      (element) => Reflect.get(window, "serverMount") === element,
+    ),
+  ).toBe(true);
+  await page.getByRole("button", { name: "Make read-only" }).click();
+  await expect(editor).toHaveAttribute("contenteditable", "false");
+  await expect(page.getByTestId("mount-count")).toHaveText("1");
+});
+
 test("resolves the nearest editor and follows its input on swap", async ({
   page,
 }) => {

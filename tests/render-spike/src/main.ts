@@ -14,7 +14,10 @@ import {
   input,
   signal,
 } from "@angular/core";
-import { bootstrapApplication } from "@angular/platform-browser";
+import {
+  bootstrapApplication,
+  provideClientHydration,
+} from "@angular/platform-browser";
 import {
   BlockNoteEditor,
   BlockNoteSchema,
@@ -369,11 +372,18 @@ class RenderSpikeRootComponent implements AfterViewInit, OnDestroy {
   }
 }
 
-const app = new URLSearchParams(location.search).has("editor-host")
-  ? import("./editor-host-fixture").then(({ bootstrapEditorHostFixture }) =>
-      bootstrapEditorHostFixture(),
-    )
-  : bootstrapApplication(RenderSpikeRootComponent);
+const app =
+  location.pathname === "/hydration"
+    ? import("./hydration-fixture").then(({ HydrationFixture }) =>
+        bootstrapApplication(HydrationFixture, {
+          providers: [provideClientHydration()],
+        }),
+      )
+    : new URLSearchParams(location.search).has("editor-host")
+      ? import("./editor-host-fixture").then(({ bootstrapEditorHostFixture }) =>
+          bootstrapEditorHostFixture(),
+        )
+      : bootstrapApplication(RenderSpikeRootComponent);
 
 app.catch((error: unknown) => {
   console.error(error);

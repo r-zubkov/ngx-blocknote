@@ -52,6 +52,7 @@ function packLibrary(pnpmCli: string): void {
     "CHANGELOG.md",
     "LICENSE",
     "NOTICE",
+    "README.md",
     "fesm2022/ngx-blocknote.mjs",
     "fesm2022/ngx-blocknote.mjs.map",
     "package.json",

@@ -18,8 +18,11 @@ export default async function startRenderSpikeServer(): Promise<
   const server = createServer((request, response) => {
     const pathname = new URL(request.url ?? "/", `http://${host}:${port}`)
       .pathname;
-    const relativePath = pathname === "/" ? "index.html" : pathname.slice(1);
-    const filePath = resolve(root, relativePath);
+    const relativePath =
+      pathname === "/" ? "index.csr.html" : pathname.slice(1);
+    const pagePath =
+      relativePath === "hydration" ? "hydration/index.html" : relativePath;
+    const filePath = resolve(root, pagePath);
 
     if (!filePath.startsWith(`${root}${sep}`)) {
       response.writeHead(403).end();

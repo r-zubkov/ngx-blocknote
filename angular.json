@@ -16,7 +16,8 @@
             "outputPath": "dist/ngx-blocknote",
             "assets": [
               { "glob": "NOTICE", "input": ".", "output": "." },
-              { "glob": "CHANGELOG.md", "input": ".", "output": "." }
+              { "glob": "CHANGELOG.md", "input": ".", "output": "." },
+              { "glob": "README.md", "input": ".", "output": "." }
             ]
           },
           "configurations": {
@@ -46,6 +47,11 @@
             "outputPath": "dist/render-spike",
             "index": "tests/render-spike/src/index.html",
             "browser": "tests/render-spike/src/main.ts",
+            "server": "tests/render-spike/src/main.server.ts",
+            "prerender": {
+              "discoverRoutes": false,
+              "routesFile": "tests/render-spike/prerender-routes.txt"
+            },
             "tsConfig": "tests/render-spike/tsconfig.app.json",
             "styles": ["node_modules/@blocknote/core/dist/style.css"]
           },
