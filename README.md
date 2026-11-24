@@ -2,6 +2,58 @@
 
 `ngx-blocknote` is a headless Angular 22 zoneless adapter for `@blocknote/core`.
 
+## Quick start
+
+Install the editor and adapter in your Angular 22 app. During development,
+replace `ngx-blocknote` in the command with the path to the packed archive.
+
+```sh
+pnpm add @blocknote/core@0.57.0 ngx-blocknote
+```
+
+Add the stylesheet imports below to your global styles. In a standalone
+browser app, use this example as your `main.ts` and match the root selector in
+`index.html` with `<app-root></app-root>`.
+
+```ts
+import { ChangeDetectionStrategy, Component, signal } from "@angular/core";
+import { bootstrapApplication } from "@angular/platform-browser";
+import { BlockNoteEditor } from "@blocknote/core";
+import { NgxBlockNoteComponent } from "ngx-blocknote";
+
+@Component({
+  selector: "app-root",
+  imports: [NgxBlockNoteComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <button type="button" (click)="editable.set(!editable())">
+      {{ editable() ? "Switch to read-only" : "Enable editing" }}
+    </button>
+    <ngx-blocknote
+      [editor]="editor"
+      [editable]="editable()"
+      (contentChange)="lastChange.set($event.getChanges()[0]?.type ?? 'none')"
+    />
+    <output>Last change: {{ lastChange() }}</output>
+  `,
+})
+class AppComponent {
+  protected readonly editor = BlockNoteEditor.create({
+    initialContent: [{ type: "paragraph", content: "Hello BlockNote" }],
+  });
+  protected readonly editable = signal(true);
+  protected readonly lastChange = signal("none");
+}
+
+bootstrapApplication(AppComponent).catch((error: unknown) => {
+  console.error(error);
+});
+```
+
+Create the editor once and pass it to `[editor]`. The adapter mounts the editor
+and unmounts it when the Angular host is removed. Read the current document
+through `editor.document` and update it through BlockNote's editor API.
+
 ## Styles and fonts
 
 Import BlockNote's stylesheet from the application's global stylesheet.
@@ -11,6 +63,14 @@ bundled Inter fonts.
 ```css
 @import "@blocknote/core/fonts/inter.css";
 @import "@blocknote/core/style.css";
+```
+
+Add a `styles.d.ts` file under your application's source directory so
+TypeScript can resolve the stylesheet import in BlockNote's declarations.
+Make sure the application tsconfig includes the file.
+
+```ts
+declare module "*.css";
 ```
 
 Use `.ngx-blocknote` for layout around the host and `.ngx-blocknote-mount` for

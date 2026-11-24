@@ -463,14 +463,24 @@ Apply the relevant conditions to each task:
     `corepack pnpm format:check`, `corepack pnpm lint`, and
     `corepack pnpm typecheck` passed.
 
-- [ ] **CORE-008 — Complete the adapter MVP**
+- [x] **CORE-008 — Complete the adapter MVP**
   - Dependencies: `CORE-003`–`CORE-007`.
   - Work: add create/edit/read-only/events flows to the packed clean-consumer
     fixture and add the README quick start.
   - Acceptance: the consumer uses only `@blocknote/core` and `ngx-blocknote`;
     basic editing e2e passes; React is absent.
   - Verification: `pnpm pack:check` and Chromium MVP e2e.
-  - Completion evidence: —
+  - Completion evidence: completed on 2026-11-24. The README quick start
+    demonstrates editor creation, document change events, and the editable
+    input. `corepack pnpm pack:check` installed the production APF tarball in
+    a clean Angular 22 consumer and built the TypeScript and CSS examples
+    from the packed README. The Chromium scenario verified initial content,
+    keyboard editing, the change payload, and the read-only round trip.
+    The production dependency scan found no React or Zone.js. Package-root
+    type checks, Node import, Angular SSR, and asset checks also passed.
+    `corepack pnpm e2e --project=chromium` passed all six existing scenarios.
+    `corepack pnpm format:check`, `corepack pnpm lint`,
+    `corepack pnpm typecheck`, and `corepack pnpm test` passed.
 
 **Milestone M1:** a usable headless Angular adapter without Angular custom
 component schemas.

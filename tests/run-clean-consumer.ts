@@ -8,7 +8,8 @@ import {
   writeFileSync,
 } from "node:fs";
 import { createRequire } from "node:module";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const pnpmCli = process.env["npm_execpath"];
 if (!pnpmCli) {
@@ -86,6 +87,49 @@ function checkDependencies(pkg: InstalledPackage): void {
   }
 }
 
+function checkPackedBrowser(installManifest: string, angularCli: string): void {
+  const readme = readFileSync(
+    join(dirname(installManifest), "README.md"),
+    "utf8",
+  );
+  const quickStart = readme.match(
+    /## Quick start\r?\n[\s\S]*?\n```ts\r?\n([\s\S]+?)\r?\n```/,
+  )?.[1];
+  const styles = readme.match(
+    /## Styles and fonts\r?\n[\s\S]*?\n```css\r?\n([\s\S]+?)\r?\n```/,
+  )?.[1];
+  assert.ok(
+    quickStart && styles,
+    "Expected the TypeScript and CSS examples in the packed README",
+  );
+
+  cpSync(
+    join(fixture, "packed-app", "angular.json"),
+    join(fixture, "angular.json"),
+  );
+  writeFileSync(join(fixture, "packed-app", "main.ts"), quickStart);
+  writeFileSync(join(fixture, "packed-app", "styles.css"), styles);
+  runNode([angularCli, "build", "packed-app"]);
+
+  execFileSync(
+    process.execPath,
+    [
+      fileURLToPath(import.meta.resolve("@playwright/test/cli")),
+      "test",
+      "--config",
+      "tests/packed-consumer.playwright.config.ts",
+      "--project=chromium",
+    ],
+    {
+      stdio: "inherit",
+      env: {
+        ...process.env,
+        PACKED_CONSUMER_BROWSER_DIR: join(fixture, "build", "browser"),
+      },
+    },
+  );
+}
+
 try {
   cpSync("tests/clean-consumer", fixture, { recursive: true });
   const manifestPath = join(fixture, "package.json");
@@ -110,6 +154,11 @@ try {
     } else {
       packLibrary(pnpmCli);
       manifest.dependencies["ngx-blocknote"] = "file:./ngx-blocknote.tgz";
+      const angularVersion = manifest.dependencies["@angular/core"];
+      assert.ok(angularVersion, "Expected an Angular version in the fixture");
+      for (const name of ["build", "cli", "compiler-cli"]) {
+        manifest.devDependencies[`@angular/${name}`] = angularVersion;
+      }
     }
     writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
   }
@@ -168,6 +217,12 @@ try {
   }
   runNode([require.resolve("typescript/bin/tsc"), "-p", "tsconfig.json"]);
   runNode(["--test", "smoke.test.ts"]);
+  if (boundary === "--packed") {
+    checkPackedBrowser(
+      require.resolve("ngx-blocknote/package.json"),
+      require.resolve("@angular/cli/bin/ng.js"),
+    );
+  }
 } finally {
   rmSync(fixture, { recursive: true, force: true });
 }

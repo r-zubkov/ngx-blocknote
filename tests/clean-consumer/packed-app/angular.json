@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "projects": {
+    "packed-app": {
+      "projectType": "application",
+      "root": "packed-app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "packed-app/main.ts",
+            "index": "packed-app/index.html",
+            "styles": ["packed-app/styles.css"],
+            "tsConfig": "packed-app/tsconfig.json",
+            "outputPath": "build",
+            "optimization": false
+          }
+        }
+      }
+    }
+  }
+}
