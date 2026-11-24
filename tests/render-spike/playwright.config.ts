@@ -6,6 +6,7 @@ export default defineConfig({
     "render-spike.spec.ts",
     "editor-host.spec.ts",
     "inline-content.spec.ts",
+    "style.spec.ts",
   ],
   globalSetup: "./server.ts",
   fullyParallel: false,

@@ -203,6 +203,24 @@ the Angular context while retaining the editable slot. The replacement callback
 reads the current node size through the public editor transaction. The Chromium
 scenario covers typing in the slot followed by replacement.
 
+`RENDER-005` exports `createAngularStyleSpec(config, options)`,
+`AngularStyleSpecOptions`, and `AngularStyleContext`. The component's required
+`context` signal input receives the typed editor, render mode, and style value
+(`true` for a boolean mark or a string for a string-valued mark). The renderer
+hands a stable inline descendant to BlockNote through `data-content-dom` or
+`findContentDOM`. Edit styles through the editor's selection-based style API.
+An optional parser accepts custom HTML. Full HTML uses a synchronous Angular
+snapshot, and external HTML can use a supplied DOM and text slot instead.
+
+The internal `block-note-style-mark.ts` compatibility module is tested against
+the pinned BlockNote `0.57.0` development version. It extends the mark returned
+by `createStyleSpec` to give ProseMirror the Angular teardown callback. This
+relies on BlockNote configuring the mark with the owning editor in
+`options.editor` and storing the string value in `mark.attrs.stringValue`.
+BlockNote's parser and style attributes are reused. The Chromium test covers
+mark creation and removal, selection, clipboard HTML, serialization, and
+unmount/remount.
+
 ## Export policy
 
 Only supported symbols are exported from `public-api.ts`. Internal injection

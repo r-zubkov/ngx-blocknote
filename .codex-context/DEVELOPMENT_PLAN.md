@@ -551,14 +551,26 @@ component schemas.
     The packed consumer verified custom schema and style inference, Node
     import, Angular SSR, and the Chromium quick start.
 
-- [ ] **RENDER-005 — Implement `createAngularStyleSpec`**
+- [x] **RENDER-005 — Implement `createAngularStyleSpec`**
   - Dependencies: `RENDER-002`.
   - Work: implement boolean/string props, mark view, parsing, contentDOM, and
     external HTML.
   - Acceptance: the style applies/removes, survives paste/serialization, and
     does not break selection.
   - Verification: one apply/remove/round-trip browser scenario.
-  - Completion evidence: —
+  - Completion evidence: completed on 2026-11-24. The package root exports
+    `createAngularStyleSpec` and its typed context and options. The factory
+    uses the shared synchronous Angular renderer, supplies a stable text
+    slot, and supports custom parsing and external HTML. ADR-002 records
+    the internal mark compatibility code for BlockNote `0.57.0`.
+    `corepack pnpm e2e --project=chromium` passed all eight scenarios,
+    including boolean and string style application and removal, selection
+    preservation, clipboard paste through a custom parser, full and lossy
+    HTML round-trips, and view cleanup on mark removal and host remount.
+    `corepack pnpm format:check`, `corepack pnpm lint`, `corepack pnpm
+    typecheck`, `corepack pnpm test`, and `corepack pnpm pack:check`
+    passed. The packed consumer verified package-root style and editor
+    types, Node import, SSR, and the Chromium quick start.
 
 - [ ] **RENDER-006 — Support layout blocks and frames**
   - Dependencies: `RENDER-003`.

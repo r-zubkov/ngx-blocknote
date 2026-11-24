@@ -11,15 +11,18 @@ import {
   defaultBlockSpecs,
   defaultInlineContentSpecs,
   defaultStyleSpecs,
+  type StyleConfig,
 } from "@blocknote/core";
 import {
   createAngularBlockSpec,
   createAngularInlineContentSpec,
+  createAngularStyleSpec,
   injectBlockNoteEditor,
 } from "ngx-blocknote";
 import type {
   AngularBlockContext,
   AngularInlineContentContext,
+  AngularStyleContext,
   NgxBlockNoteChangeEvent,
   NgxBlockNoteComponent,
   NgxBlockNoteFocusChangeEvent,
@@ -176,6 +179,57 @@ export type MentionTypeChecks = [
         typeof buildMentionSchema
       >["inlineContentSchema"]["angularMention"],
       typeof mentionConfig
+    >
+  >,
+];
+
+const toneConfig = { type: "tone", propSchema: "string" } as const;
+const accentConfig = { type: "accent", propSchema: "boolean" } as const;
+type ToneContext = AngularStyleContext<typeof toneConfig, B, I, S>;
+type AccentContext = AngularStyleContext<typeof accentConfig, B, I, S>;
+
+declare class ToneComponent {
+  readonly context: InputSignal<ToneContext>;
+}
+
+declare class AccentComponent {
+  readonly context: InputSignal<AccentContext>;
+}
+
+export function buildStyleSchema(environmentInjector: EnvironmentInjector) {
+  const tone = createAngularStyleSpec(toneConfig, {
+    component: ToneComponent,
+    environmentInjector,
+    toExternalHTML: ({ editor, value }) => {
+      const typedEditor: typeof customEditor = editor;
+      const styleValue: string = value;
+      void [typedEditor, styleValue];
+      return undefined;
+    },
+  });
+  const accent = createAngularStyleSpec(accentConfig, {
+    component: AccentComponent,
+    environmentInjector,
+    parse: (element) => (element.matches("em[data-accent]") ? true : undefined),
+  });
+  return BlockNoteSchema.create({ styleSpecs: { tone, accent } });
+}
+
+export type StyleTypeChecks = [
+  Assert<Equal<ToneContext["editor"], typeof customEditor>>,
+  Assert<Equal<ToneContext["value"], string>>,
+  Assert<Equal<AccentContext["value"], true>>,
+  Assert<Equal<AngularStyleContext<StyleConfig>["value"], true | string>>,
+  Assert<
+    Equal<
+      ReturnType<typeof buildStyleSchema>["styleSchema"]["tone"],
+      typeof toneConfig
+    >
+  >,
+  Assert<
+    Equal<
+      ReturnType<typeof buildStyleSchema>["styleSchema"]["accent"],
+      typeof accentConfig
     >
   >,
 ];

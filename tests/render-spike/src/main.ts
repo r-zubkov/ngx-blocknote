@@ -353,7 +353,11 @@ const app =
             ({ bootstrapInlineContentFixture }) =>
               bootstrapInlineContentFixture(),
           )
-        : bootstrapApplication(RenderSpikeRootComponent);
+        : new URLSearchParams(location.search).has("style")
+          ? import("./style-fixture").then(({ bootstrapStyleFixture }) =>
+              bootstrapStyleFixture(),
+            )
+          : bootstrapApplication(RenderSpikeRootComponent);
 
 app.catch((error: unknown) => {
   console.error(error);

@@ -10,6 +10,11 @@ export type {
   AngularInlineContentSpecOptions,
 } from "./create-angular-inline-content-spec";
 export { injectBlockNoteEditor } from "./block-note-editor-context";
+export { createAngularStyleSpec } from "./create-angular-style-spec";
+export type {
+  AngularStyleContext,
+  AngularStyleSpecOptions,
+} from "./create-angular-style-spec";
 export { NgxBlockNoteComponent } from "./ngx-blocknote.component";
 export type {
   NgxBlockNoteChangeEvent,
