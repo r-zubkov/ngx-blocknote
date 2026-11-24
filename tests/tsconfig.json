@@ -1,7 +1,16 @@
 {
   "extends": "../tsconfig.json",
   "compilerOptions": {
-    "types": ["node"]
+    "rootDir": "..",
+    "types": ["node"],
+    "paths": {
+      "ngx-blocknote": ["../src/public-api.ts"]
+    }
   },
-  "include": ["*.ts", "browser/**/*.ts", "render-spike/*.ts"]
+  "include": [
+    "*.ts",
+    "browser/**/*.ts",
+    "render-spike/*.ts",
+    "../src/styles.d.ts"
+  ]
 }

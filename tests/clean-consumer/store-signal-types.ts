@@ -1,0 +1,12 @@
+import type { Injector, Signal } from "@angular/core";
+import type { Store } from "@blocknote/core";
+import { toBlockNoteSignal } from "ngx-blocknote";
+
+declare const store: Store<{ count: number }>;
+declare const injector: Injector;
+
+const count = toBlockNoteSignal(store, {
+  injector,
+  selector: (state) => state.count,
+});
+export const countSignal: Signal<number> = count;

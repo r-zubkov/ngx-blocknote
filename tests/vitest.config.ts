@@ -1,7 +1,18 @@
+import { fileURLToPath } from "node:url";
 import { playwright } from "@vitest/browser-playwright";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
+  resolve: {
+    alias: {
+      "ngx-blocknote": fileURLToPath(
+        new URL("../src/public-api.ts", import.meta.url),
+      ),
+    },
+  },
+  optimizeDeps: {
+    include: ["@angular/compiler", "@angular/core", "@blocknote/core"],
+  },
   test: {
     api: { host: "127.0.0.1" },
     include: ["tests/browser/**/*.spec.ts"],

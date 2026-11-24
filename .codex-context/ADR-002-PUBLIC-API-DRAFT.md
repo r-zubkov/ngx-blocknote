@@ -114,10 +114,12 @@ The generic adapter is named `toBlockNoteSignal`. It accepts the public store
 shape needed by the adapter rather than an upstream internal store class:
 
 ```ts
-export interface ReadableBlockNoteStore<State> {
-  getState(): State;
-  subscribe(listener: (state: State) => void): () => void;
-}
+import type { Injector, Signal, ValueEqualityFn } from "@angular/core";
+import type { Store } from "@blocknote/core";
+
+export type ReadableBlockNoteStore<State> = Readonly<
+  Pick<Store<State>, "state" | "subscribe">
+>;
 
 export interface BlockNoteSignalOptions<State, Selected> {
   selector: (state: State) => Selected;
@@ -131,10 +133,11 @@ export function toBlockNoteSignal<State, Selected>(
 ): Signal<Selected>;
 ```
 
-The signal is initialized synchronously from `getState()`, uses `Object.is` when
-`equal` is omitted, and unsubscribes through `DestroyRef`. The optional
-`injector` supports creation outside an immediate injection context. No
-feature-specific store helpers are part of the initial API.
+BlockNote 0.57 exposes `state` and sends `currentVal` in subscription
+notifications. The signal is initialized synchronously from `state`, uses
+`Object.is` when `equal` is omitted, and unsubscribes through `DestroyRef`.
+The optional `injector` supports creation outside an immediate injection
+context. No feature-specific store helpers are part of the initial API.
 
 ## Scoped editor context
 

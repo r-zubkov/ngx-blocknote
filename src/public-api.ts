@@ -5,3 +5,8 @@ export type {
   NgxBlockNoteFocusChangeEvent,
   NgxBlockNoteSelectionChangeEvent,
 } from "./ngx-blocknote.events";
+export { toBlockNoteSignal } from "./to-block-note-signal";
+export type {
+  BlockNoteSignalOptions,
+  ReadableBlockNoteStore,
+} from "./to-block-note-signal";

@@ -398,7 +398,7 @@ Apply the relevant conditions to each task:
     `corepack pnpm pack:check` passed, including the APF builds, packed
     consumer typecheck, Node import, and SSR smoke.
 
-- [ ] **CORE-005 — Implement the Store → Signal adapter**
+- [x] **CORE-005 — Implement the Store → Signal adapter**
   - Dependencies: `CORE-001`.
   - Work: implement only a generic adapter with initial state, selector,
     equality function, and cleanup. Add feature-specific helpers later only for
@@ -407,7 +407,18 @@ Apply the relevant conditions to each task:
     callback is supplied; the safe default is `Object.is`. Do not invent complex
     shallow semantics for Map/Set/Date.
   - Verification: compact selector/equality/cleanup unit test.
-  - Completion evidence: —
+  - Completion evidence: completed on 2026-11-24. The package root exports
+    `toBlockNoteSignal`, which reads the public BlockNote 0.57 store's `state`
+    and `currentVal` notifications, applies a typed selector, and unsubscribes
+    through `DestroyRef`. ADR-002 records the public store shape. Chromium
+    unit tests with a real BlockNote `Store` verified synchronous initial
+    selection, suppression of recomputation for equal values, `Object.is`
+    behavior for `NaN` and signed zero, and teardown. `corepack pnpm
+    format:check`, `corepack pnpm lint`, `corepack pnpm typecheck`, `corepack
+    pnpm test`, `corepack pnpm e2e --project=chromium`, and `corepack pnpm
+    pack:check` passed. The test and pack commands built the library, and the
+    packed clean consumer typechecked the inferred `Signal<number>` from a
+    package-root import and passed its Node import and SSR smoke tests.
 
 - [ ] **CORE-006 — Add a scoped editor context**
   - Dependencies: `CORE-002`, `GOV-004`.
