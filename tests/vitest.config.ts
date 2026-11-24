@@ -11,11 +11,16 @@ export default defineConfig({
     },
   },
   optimizeDeps: {
-    include: ["@angular/compiler", "@angular/core", "@blocknote/core"],
+    include: [
+      "@angular/compiler",
+      "@angular/core",
+      "@angular/platform-browser",
+      "@blocknote/core",
+    ],
   },
   test: {
     api: { host: "127.0.0.1" },
-    include: ["tests/browser/**/*.spec.ts"],
+    include: ["src/**/*.spec.ts", "tests/browser/**/*.spec.ts"],
     setupFiles: ["tests/browser/setup.ts"],
     browser: {
       enabled: true,

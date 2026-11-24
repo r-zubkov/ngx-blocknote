@@ -487,14 +487,27 @@ component schemas.
 
 ### Stage 3 — Angular Custom Renderers
 
-- [ ] **RENDER-002 — Implement the shared Angular view renderer**
+- [x] **RENDER-002 — Implement the shared Angular view renderer**
   - Dependencies: `RENDER-001`, `CORE-006`.
   - Work: implement typed inputs/context, environment injector, host/content
     elements, change detection, and idempotent error-safe destroy.
   - Acceptance: synchronous mounting works outside the template tree; every view
     is destroyed exactly once.
   - Verification: one lifecycle scenario with a repeated-create leak counter.
-  - Completion evidence: —
+  - Completion evidence: completed on 2026-11-24. The internal renderer uses
+    the caller's `EnvironmentInjector` to create a component on a supplied
+    host, set typed inputs, and run synchronous change detection. It returns
+    an optional `contentDOM` descendant and supports in-place updates and
+    idempotent teardown. One Chromium browser test verified five repeat
+    cycles, detached DOM retention, rendering without a content slot, and
+    cleanup after initial change-detection failure or invalid `contentDOM`.
+    The Angular application view count returned to baseline and all eight
+    created components were destroyed exactly once. `corepack pnpm
+    format:check`, `corepack pnpm lint`, `corepack pnpm typecheck`,
+    `corepack pnpm test`, `corepack pnpm e2e --project=chromium`, and
+    `corepack pnpm pack:check` passed. The test and pack checks built the
+    APF library and verified Node import, Angular SSR, and the packed quick
+    start in a clean consumer.
 
 - [ ] **RENDER-003 — Implement `createAngularBlockSpec`**
   - Dependencies: `RENDER-002`.
