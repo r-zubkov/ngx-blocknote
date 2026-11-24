@@ -178,9 +178,15 @@ without exposing ProseMirror types to normal consumers.
 `createComponent` with a caller-provided `EnvironmentInjector`, assign context
 through component inputs, render and locate a dedicated `contentDOM`
 synchronously, and use idempotent detach/destroy bookkeeping. External HTML is
-a render-then-destroy snapshot. `editor.elementRenderer` is not required. The
-final generic factory signatures remain private until `RENDER-002`–`RENDER-005`
-implement and compile-check them.
+a render-then-destroy snapshot. `editor.elementRenderer` is not required.
+
+`RENDER-003` exports `createAngularBlockSpec(config, options)`,
+`AngularBlockSpecOptions`, and `AngularBlockContext`. The component receives a
+required `context` signal input with the typed block and editor. The live mode
+adds a typed props/content update callback. Content-bearing blocks hand off a
+stable descendant via `data-content-dom` or `findContentDOM`. The factory
+returns a BlockNote spec with optional HTML parsing and external serialization
+hooks. Angular owns component resources and BlockNote owns slot contents.
 
 ## Export policy
 

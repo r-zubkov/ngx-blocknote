@@ -1,4 +1,9 @@
-import type { OutputEmitterRef, Signal } from "@angular/core";
+import type {
+  EnvironmentInjector,
+  InputSignal,
+  OutputEmitterRef,
+  Signal,
+} from "@angular/core";
 import {
   BlockNoteEditor,
   BlockNoteSchema,
@@ -7,8 +12,9 @@ import {
   defaultInlineContentSpecs,
   defaultStyleSpecs,
 } from "@blocknote/core";
-import { injectBlockNoteEditor } from "ngx-blocknote";
+import { createAngularBlockSpec, injectBlockNoteEditor } from "ngx-blocknote";
 import type {
+  AngularBlockContext,
   NgxBlockNoteChangeEvent,
   NgxBlockNoteComponent,
   NgxBlockNoteFocusChangeEvent,
@@ -71,4 +77,46 @@ type EditorContexts = ReturnType<typeof readEditorContexts>;
 export type EditorContextTypeChecks = [
   Assert<Equal<EditorContexts["defaultContext"], Signal<typeof defaultEditor>>>,
   Assert<Equal<EditorContexts["customContext"], Signal<typeof customEditor>>>,
+];
+
+const calloutConfig = {
+  type: "callout",
+  propSchema: { tone: { default: "info", values: ["info", "warning"] } },
+  content: "inline",
+} as const;
+
+type CalloutContext = AngularBlockContext<
+  typeof calloutConfig,
+  B & { callout: typeof calloutConfig },
+  I,
+  S
+>;
+
+declare class CalloutComponent {
+  readonly context: InputSignal<CalloutContext>;
+}
+
+export function buildCalloutSchema(environmentInjector: EnvironmentInjector) {
+  const callout = createAngularBlockSpec(calloutConfig, {
+    component: CalloutComponent,
+    environmentInjector,
+    toExternalHTML: ({ editor }) => {
+      const typedEditor: CalloutContext["editor"] = editor;
+      void typedEditor;
+      return undefined;
+    },
+  });
+  return BlockNoteSchema.create({
+    blockSpecs: { paragraph: defaultBlockSpecs.paragraph, callout },
+  });
+}
+
+export type CalloutTypeChecks = [
+  Assert<Equal<CalloutContext["block"]["props"]["tone"], "info" | "warning">>,
+  Assert<
+    Equal<
+      ReturnType<typeof buildCalloutSchema>["blockSchema"]["callout"]["type"],
+      "callout"
+    >
+  >,
 ];

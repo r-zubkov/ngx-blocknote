@@ -83,3 +83,24 @@ Angular reuses that element on the client, and the adapter mounts the
 caller-owned editor in it during a browser render. Keep the host and its
 projected content consistent between the server and the initial client render.
 Run any browser-only editor setup in the browser.
+
+## Angular custom blocks
+
+Create a regular BlockNote spec with `createAngularBlockSpec(config, options)`
+and register it in `BlockNoteSchema.create({ blockSpecs })`. Pass a standalone
+component and its `EnvironmentInjector` in the options. The component declares
+`context = input.required<AngularBlockContext<typeof config>>()`. For a custom
+editor schema, supply the block, inline content, and style schemas as the
+remaining type arguments to `AngularBlockContext`.
+
+For `inline` and `plain` content, give BlockNote a stable, initially empty
+descendant marked `data-content-dom`, or provide a `findContentDOM` callback.
+BlockNote manages the contents of that element. A `none` block needs no slot.
+Read `context()` and narrow its `renderMode` to `live` before calling
+`updateBlock` to update the block's props or content.
+
+For external HTML, provide `toExternalHTML` to customize the markup. Returning
+`undefined` uses an Angular snapshot that releases its view immediately after
+rendering. An optional `parse` callback recognizes imported HTML and returns
+typed block props. Use BlockNote's `blocksToFullHTML` to preserve the complete
+block structure for an HTML round trip.

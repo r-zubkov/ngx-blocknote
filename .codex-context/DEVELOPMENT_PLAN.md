@@ -509,7 +509,7 @@ component schemas.
     APF library and verified Node import, Angular SSR, and the packed quick
     start in a clean consumer.
 
-- [ ] **RENDER-003 — Implement `createAngularBlockSpec`**
+- [x] **RENDER-003 — Implement `createAngularBlockSpec`**
   - Dependencies: `RENDER-002`.
   - Work: implement config generics, component rendering, updateBlock,
     contentDOM, parsing, and external HTML fallback.
@@ -517,7 +517,18 @@ component schemas.
     without orphaned views.
   - Verification: one typed browser scenario covering editable content and
     teardown; test `none` compactly in the same suite.
-  - Completion evidence: —
+  - Completion evidence: completed on 2026-11-24. The package root exports
+    `createAngularBlockSpec` and its context and options types. The factory
+    reuses the synchronous Angular renderer for live blocks and HTML snapshots,
+    supports typed props/content updates, and forwards the optional HTML parser.
+    `corepack pnpm e2e --project=chromium` passed all six scenarios. The custom
+    block scenario verified insertion from parsed content, keyboard editing,
+    in-place props updates, both clipboard HTML formats, full HTML round-trip,
+    external HTML fallback and override, and cleanup of inline and `none`
+    blocks and snapshot views. `corepack pnpm format:check`, `corepack pnpm lint`,
+    `corepack pnpm typecheck`, `corepack pnpm test`, and `corepack pnpm pack:check`
+    passed. The packed consumer checked inferred custom block and editor types,
+    Node import, SSR, and the Chromium quick start.
 
 - [ ] **RENDER-004 — Implement `createAngularInlineContentSpec`**
   - Dependencies: `RENDER-002`.

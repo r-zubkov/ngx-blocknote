@@ -2,16 +2,20 @@ import {
   ApplicationRef,
   EnvironmentInjector,
   InputSignalWithTransform,
+  Signal,
   Type,
   createComponent,
 } from "@angular/core";
 
+type ViewInputValue<Input> =
+  Input extends Signal<infer Read>
+    ? Input extends InputSignalWithTransform<Read, infer Write>
+      ? Write
+      : Input
+    : Input;
+
 type ViewInputs<Component> = {
-  [
-    Key in Extract<keyof Component, string>
-  ]?: Component[Key] extends InputSignalWithTransform<unknown, infer Write>
-    ? Write
-    : Component[Key];
+  [Key in Extract<keyof Component, string>]?: ViewInputValue<Component[Key]>;
 };
 
 interface AngularViewOptions<Component> {

@@ -1,15 +1,15 @@
 import {
   AfterViewInit,
-  ApplicationRef,
   ChangeDetectionStrategy,
   Component,
-  ComponentRef,
   ElementRef,
   EnvironmentInjector,
   Injectable,
+  OnChanges,
   OnDestroy,
+  OnInit,
   ViewChild,
-  createComponent,
+  DestroyRef,
   inject,
   input,
   signal,
@@ -19,17 +19,31 @@ import {
   provideClientHydration,
 } from "@angular/platform-browser";
 import {
+  createAngularBlockSpec,
+  type AngularBlockContext,
+} from "ngx-blocknote";
+import {
   BlockNoteEditor,
   BlockNoteSchema,
-  createBlockSpec,
   defaultBlockSpecs,
 } from "@blocknote/core";
 
-type AlertTone = "info" | "warning";
+const alertConfig = {
+  type: "angularAlert",
+  propSchema: { tone: { default: "info", values: ["info", "warning"] } },
+  content: "inline",
+} as const;
+
+const badgeConfig = {
+  type: "angularBadge",
+  propSchema: { label: { default: "Badge" } },
+  content: "none",
+} as const;
 type RenderMode = "live" | "external";
 
 @Injectable({ providedIn: "root" })
 class RenderSpikeCounters {
+  readonly badges = signal(0);
   readonly liveCreated = signal(0);
   readonly liveDestroyed = signal(0);
   readonly liveUpdated = signal(0);
@@ -64,147 +78,84 @@ class RenderSpikeCounters {
   template: `
     <div
       class="angular-spike"
-      [attr.data-instance]="instanceId()"
+      [attr.data-instance]="instanceId"
       [attr.data-render-mode]="renderMode()"
       [attr.data-tone]="tone()"
     >
-      <strong>{{ tone() === "warning" ? "Warning" : "Info" }}</strong>
+      @if (context(); as current) {
+        @if (current.renderMode === "live") {
+          <button
+            type="button"
+            contenteditable="false"
+            (click)="current.updateBlock({ props: { tone: 'warning' } })"
+          >
+            Update tone
+          </button>
+        }
+      }
       <span data-content-dom></span>
     </div>
   `,
 })
-class RenderSpikeAlertComponent {
-  readonly instanceId = input.required<number>();
-  readonly renderMode = input.required<RenderMode>();
-  readonly tone = input.required<AlertTone>();
-}
+class RenderSpikeAlertComponent implements OnInit, OnChanges, OnDestroy {
+  readonly context = input.required<AngularBlockContext<typeof alertConfig>>();
+  protected readonly instanceId = ++nextInstanceId;
+  protected readonly tone = () => this.context().block.props.tone;
+  protected readonly renderMode = () => this.context().renderMode;
+  private readonly counters = inject(RenderSpikeCounters);
 
-interface AngularView {
-  readonly componentRef: ComponentRef<RenderSpikeAlertComponent>;
-  readonly contentDOM: HTMLElement;
-  readonly dom: HTMLElement;
-  readonly destroy: () => void;
-}
-
-function createAngularView(
-  environmentInjector: EnvironmentInjector,
-  counters: RenderSpikeCounters,
-  instanceId: number,
-  mode: RenderMode,
-  tone: AlertTone,
-): AngularView {
-  const applicationRef = environmentInjector.get(ApplicationRef);
-  const hostElement = document.createElement("render-spike-alert");
-  const componentRef = createComponent(RenderSpikeAlertComponent, {
-    environmentInjector,
-    hostElement,
-  });
-
-  applicationRef.attachView(componentRef.hostView);
-  componentRef.setInput("instanceId", instanceId);
-  componentRef.setInput("renderMode", mode);
-  componentRef.setInput("tone", tone);
-  componentRef.changeDetectorRef.detectChanges();
-
-  const contentDOM =
-    hostElement.querySelector<HTMLElement>("[data-content-dom]");
-  if (contentDOM === null) {
-    applicationRef.detachView(componentRef.hostView);
-    componentRef.destroy();
-    throw new Error(
-      "The Angular renderer did not create its contentDOM synchronously.",
-    );
+  ngOnInit(): void {
+    const mode = this.renderMode();
+    this.counters.markCreated(mode);
   }
 
-  counters.markCreated(mode);
-  let destroyed = false;
-  componentRef.onDestroy(() => counters.markDestroyed(mode));
+  ngOnChanges(): void {
+    if (this.renderMode() === "live" && this.tone() === "warning") {
+      this.counters.markUpdated();
+    }
+  }
 
-  return {
-    componentRef,
-    contentDOM,
-    dom: hostElement,
-    destroy: () => {
-      if (destroyed) {
-        return;
-      }
-
-      destroyed = true;
-      applicationRef.detachView(componentRef.hostView);
-      componentRef.destroy();
-    },
-  };
+  ngOnDestroy(): void {
+    this.counters.markDestroyed(this.renderMode());
+  }
 }
 
-function createAngularAlertSpec(
-  environmentInjector: EnvironmentInjector,
-  counters: RenderSpikeCounters,
-) {
-  let nextInstanceId = 1;
+let nextInstanceId = 0;
 
-  return createBlockSpec(
-    {
-      type: "angularAlert",
-      propSchema: {
-        tone: {
-          default: "info",
-          values: ["info", "warning"] as const,
-        },
-      },
-      content: "inline",
-    },
-    {
-      render(block, editor) {
-        const view = createAngularView(
-          environmentInjector,
-          counters,
-          nextInstanceId++,
-          "live",
-          block.props.tone,
-        );
+@Component({
+  selector: "render-spike-badge",
+  template: `<span data-badge>{{ context().block.props.label }}</span>`,
+})
+class RenderSpikeBadgeComponent {
+  readonly context = input.required<AngularBlockContext<typeof badgeConfig>>();
 
-        return {
-          dom: view.dom,
-          contentDOM: view.contentDOM,
-          destroy: view.destroy,
-          update: () => {
-            const currentBlock = editor.getBlock(block.id);
-            if (currentBlock?.type !== "angularAlert") {
-              return false;
-            }
-
-            view.componentRef.setInput("tone", currentBlock.props.tone);
-            view.componentRef.changeDetectorRef.detectChanges();
-            counters.markUpdated();
-            return true;
-          },
-        };
-      },
-      toExternalHTML(block) {
-        const view = createAngularView(
-          environmentInjector,
-          counters,
-          nextInstanceId++,
-          "external",
-          block.props.tone,
-        );
-
-        // External HTML serialization is synchronous. The rendered DOM remains
-        // usable after the Angular view has released all of its resources.
-        view.destroy();
-        return { dom: view.dom, contentDOM: view.contentDOM };
-      },
-    },
-  )();
+  constructor() {
+    const counters = inject(RenderSpikeCounters);
+    counters.badges.update((count) => count + 1);
+    inject(DestroyRef).onDestroy(() =>
+      counters.badges.update((count) => count - 1),
+    );
+  }
 }
 
-function createSpikeEditor(
-  environmentInjector: EnvironmentInjector,
-  counters: RenderSpikeCounters,
-) {
-  const angularAlert = createAngularAlertSpec(environmentInjector, counters);
+function createSpikeEditor(environmentInjector: EnvironmentInjector) {
+  const angularAlert = createAngularBlockSpec(alertConfig, {
+    component: RenderSpikeAlertComponent,
+    environmentInjector,
+    parse: (el) =>
+      el.matches("aside[data-alert]") ? { tone: "warning" } : undefined,
+  });
+  const angularBadge = createAngularBlockSpec(badgeConfig, {
+    component: RenderSpikeBadgeComponent,
+    environmentInjector,
+    toExternalHTML: ({ block }) => {
+      const dom = document.createElement("span");
+      dom.setAttribute("data-exported-badge", block.props.label);
+      return { dom };
+    },
+  });
   const schema = BlockNoteSchema.create({
-    blockSpecs: { ...defaultBlockSpecs, angularAlert },
+    blockSpecs: { ...defaultBlockSpecs, angularAlert, angularBadge },
   });
 
   return BlockNoteEditor.create({
@@ -250,18 +201,12 @@ function createSpikeEditor(
       </button>
       <button
         type="button"
-        (click)="updateAlert()"
-        [disabled]="alertId === undefined"
-      >
-        Update
-      </button>
-      <button
-        type="button"
         (click)="exportAlert()"
         [disabled]="alertId === undefined"
       >
         Export
       </button>
+      <button type="button" (click)="selectBlocks()">Select blocks</button>
       <button
         type="button"
         (click)="removeAlert()"
@@ -275,6 +220,7 @@ function createSpikeEditor(
 
     <output
       data-testid="metrics"
+      [attr.data-badges]="counters.badges()"
       [attr.data-ready]="ready()"
       [attr.data-element-renderer-null]="elementRendererIsNull()"
       [attr.data-live-created]="counters.liveCreated()"
@@ -296,10 +242,8 @@ class RenderSpikeRootComponent implements AfterViewInit, OnDestroy {
   protected readonly ready = signal(false);
   protected alertId: string | undefined;
 
-  private readonly editor = createSpikeEditor(
-    inject(EnvironmentInjector),
-    this.counters,
-  );
+  private readonly editor = createSpikeEditor(inject(EnvironmentInjector));
+  private badgeId: string | undefined;
 
   ngAfterViewInit(): void {
     this.editor.mount(this.editorHost.nativeElement);
@@ -321,30 +265,31 @@ class RenderSpikeRootComponent implements AfterViewInit, OnDestroy {
       throw new Error("The spike editor is missing its initial block.");
     }
 
-    const [inserted] = this.editor.insertBlocks(
+    const [parsed] = this.editor.tryParseHTMLToBlocks(
+      "<aside data-alert>Angular content</aside>",
+    );
+    if (parsed?.type !== "angularAlert" || parsed.props.tone !== "warning") {
+      throw new Error("The Angular block parser did not restore the alert.");
+    }
+    const [inserted, badge] = this.editor.insertBlocks(
       [
         {
           type: "angularAlert",
           props: { tone: "info" },
-          content: "Angular content",
+          content: parsed.content,
         },
+        { type: "angularBadge" },
+        { type: "paragraph", content: "End of selection" },
       ],
       firstBlock,
       "after",
     );
-    if (inserted === undefined) {
+    if (!inserted || !badge) {
       throw new Error("BlockNote did not return the inserted spike block.");
     }
 
     this.alertId = inserted.id;
-  }
-
-  protected updateAlert(): void {
-    if (this.alertId === undefined) {
-      return;
-    }
-
-    this.editor.updateBlock(this.alertId, { props: { tone: "warning" } });
+    this.badgeId = badge.id;
   }
 
   protected exportAlert(): void {
@@ -359,15 +304,35 @@ class RenderSpikeRootComponent implements AfterViewInit, OnDestroy {
       );
     }
 
-    this.externalHTML.set(this.editor.blocksToHTMLLossy([block]));
+    const html = this.editor.blocksToHTMLLossy();
+    const parsed = this.editor
+      .tryParseHTMLToBlocks(this.editor.blocksToFullHTML())
+      .find(({ type }) => type === "angularAlert");
+    if (
+      parsed?.type !== "angularAlert" ||
+      parsed.props.tone !== "warning" ||
+      JSON.stringify(parsed.content) !== JSON.stringify(block.content)
+    ) {
+      throw new Error("The serialized Angular block did not round-trip.");
+    }
+    this.externalHTML.set(html);
+  }
+
+  protected selectBlocks(): void {
+    const [firstBlock] = this.editor.document;
+    const lastBlock = this.editor.document.at(-1);
+    if (firstBlock && lastBlock) {
+      this.editor.setSelection(firstBlock, lastBlock);
+    }
   }
 
   protected removeAlert(): void {
-    if (this.alertId === undefined) {
+    if (this.alertId === undefined || this.badgeId === undefined) {
       return;
     }
 
-    this.editor.removeBlocks([this.alertId]);
+    this.editor.removeBlocks([this.alertId, this.badgeId]);
+    this.badgeId = undefined;
     this.alertId = undefined;
   }
 }

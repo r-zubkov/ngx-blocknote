@@ -13,8 +13,9 @@ tree without delaying ProseMirror node-view construction. They must also update
 in place, release every Angular view exactly once, and produce external HTML
 without retaining a live view.
 
-The prototype is isolated under `tests/render-spike/`; it is not exported by the
-library and does not freeze the final generic factory signatures.
+The prototype was isolated under `tests/render-spike/` and did not freeze the
+final generic factory signatures. `RENDER-003` migrated the browser fixture to
+exercise the package-root block factory.
 
 ## Decision
 

@@ -12,6 +12,7 @@ export default defineConfig({
   },
   optimizeDeps: {
     include: [
+      "@angular/common",
       "@angular/compiler",
       "@angular/core",
       "@angular/platform-browser",
