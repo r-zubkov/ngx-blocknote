@@ -1,4 +1,4 @@
-import type { OutputEmitterRef } from "@angular/core";
+import type { OutputEmitterRef, Signal } from "@angular/core";
 import {
   BlockNoteEditor,
   BlockNoteSchema,
@@ -7,6 +7,7 @@ import {
   defaultInlineContentSpecs,
   defaultStyleSpecs,
 } from "@blocknote/core";
+import { injectBlockNoteEditor } from "ngx-blocknote";
 import type {
   NgxBlockNoteChangeEvent,
   NgxBlockNoteComponent,
@@ -58,4 +59,16 @@ export type EventTypeChecks = [
   Assert<Equal<CustomChange["getChanges"], UpstreamChange["getChanges"]>>,
   Assert<Equal<CustomFocus["focused"], boolean>>,
   Assert<Equal<CustomFocus["event"], FocusEvent>>,
+];
+
+export function readEditorContexts() {
+  const defaultContext = injectBlockNoteEditor();
+  const customContext = injectBlockNoteEditor<B, I, S>();
+  return { defaultContext, customContext };
+}
+
+type EditorContexts = ReturnType<typeof readEditorContexts>;
+export type EditorContextTypeChecks = [
+  Assert<Equal<EditorContexts["defaultContext"], Signal<typeof defaultEditor>>>,
+  Assert<Equal<EditorContexts["customContext"], Signal<typeof customEditor>>>,
 ];

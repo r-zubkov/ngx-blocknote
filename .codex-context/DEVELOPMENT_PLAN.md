@@ -420,14 +420,25 @@ Apply the relevant conditions to each task:
     packed clean consumer typechecked the inferred `Signal<number>` from a
     package-root import and passed its Node import and SSR smoke tests.
 
-- [ ] **CORE-006 — Add a scoped editor context**
+- [x] **CORE-006 — Add a scoped editor context**
   - Dependencies: `CORE-002`, `GOV-004`.
   - Work: create a provider/injection helper for the nearest editor and the
     environment required by custom renderers.
   - Acceptance: nested editors do not share contexts; using the helper outside a
     host produces a clear error; custom schemas stay typed.
   - Verification: one nested-host test and a custom-schema compile fixture.
-  - Completion evidence: —
+  - Completion evidence: completed on 2026-11-24. The package root exports
+    `injectBlockNoteEditor`, which returns the nearest host's editor input
+    signal. Each host provides its own internal context with its
+    `EnvironmentInjector` and projects Angular children outside the BlockNote
+    mount element. `corepack pnpm e2e --project=chromium` passed all five
+    scenarios, including nested host isolation across an outer editor swap.
+    `corepack pnpm test` passed four browser tests, including the missing-host
+    error, built the library, and passed the clean consumer checks.
+    `corepack pnpm pack:check` built the production APF package and verified
+    its default and custom schema types, Node import, and Angular SSR in the
+    packed consumer. `corepack pnpm format:check`, `corepack pnpm lint`, and
+    `corepack pnpm typecheck` also passed.
 
 - [ ] **CORE-007 — Add styles, assets, and SSR behavior**
   - Dependencies: `CORE-002`.

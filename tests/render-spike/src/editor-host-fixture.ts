@@ -12,11 +12,28 @@ import {
   BlockNoteSchema,
   defaultBlockSpecs,
 } from "@blocknote/core";
-import { NgxBlockNoteComponent } from "ngx-blocknote";
+import { injectBlockNoteEditor, NgxBlockNoteComponent } from "ngx-blocknote";
+
+const schema = BlockNoteSchema.create({
+  blockSpecs: { paragraph: defaultBlockSpecs.paragraph },
+});
+
+@Component({
+  selector: "editor-context-probe",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: "{{ editor().document[0]?.id }}",
+})
+class EditorContextProbe {
+  protected readonly editor = injectBlockNoteEditor<
+    typeof schema.blockSchema,
+    typeof schema.inlineContentSchema,
+    typeof schema.styleSchema
+  >();
+}
 
 @Component({
   selector: "render-spike-root",
-  imports: [NgxBlockNoteComponent],
+  imports: [NgxBlockNoteComponent, EditorContextProbe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <button type="button" (click)="mounted.set(!mounted())">
@@ -38,7 +55,14 @@ import { NgxBlockNoteComponent } from "ngx-blocknote";
         (contentChange)="recordChanges($event.editor, $event.getChanges())"
         (selectionChange)="recordSelection($event.editor)"
         (focusChange)="recordFocus($event.editor, $event.focused, $event.event)"
-      />
+      >
+        @if (nestedEditor; as nested) {
+          <editor-context-probe data-testid="outer-context" />
+          <ngx-blocknote [editor]="nested">
+            <editor-context-probe data-testid="inner-context" />
+          </ngx-blocknote>
+        }
+      </ngx-blocknote>
     }
     <output
       data-testid="lifecycle"
@@ -70,16 +94,27 @@ class EditorHostFixture {
   protected readonly focusEvent = signal("");
   protected readonly originalListeners = signal(0);
   protected readonly alternateListeners = signal(0);
-  private readonly schema = BlockNoteSchema.create({
-    blockSpecs: { paragraph: defaultBlockSpecs.paragraph },
-  });
+  protected readonly nestedEditor = new URLSearchParams(location.search).has(
+    "nested",
+  )
+    ? BlockNoteEditor.create({
+        schema,
+        initialContent: [
+          { id: "nested", type: "paragraph", content: "Nested" },
+        ],
+      })
+    : undefined;
   private readonly original = BlockNoteEditor.create({
-    schema: this.schema,
-    initialContent: [{ type: "paragraph", content: "Caller-owned content" }],
+    schema,
+    initialContent: [
+      { id: "original", type: "paragraph", content: "Caller-owned content" },
+    ],
   });
   private readonly alternate = BlockNoteEditor.create({
-    schema: this.schema,
-    initialContent: [{ type: "paragraph", content: "Alternate content" }],
+    schema,
+    initialContent: [
+      { id: "alternate", type: "paragraph", content: "Alternate content" },
+    ],
   });
   protected readonly editor = computed(() =>
     this.useAlternate() ? this.alternate : this.original,

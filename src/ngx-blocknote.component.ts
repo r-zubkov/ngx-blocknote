@@ -4,6 +4,7 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  EnvironmentInjector,
   inject,
   input,
   output,
@@ -19,6 +20,7 @@ import type {
   InlineContentSchema,
   StyleSchema,
 } from "@blocknote/core";
+import { BLOCK_NOTE_EDITOR_CONTEXT } from "./block-note-editor-context";
 import type {
   NgxBlockNoteChangeEvent,
   NgxBlockNoteFocusChangeEvent,
@@ -30,7 +32,16 @@ import type {
   selector: "ngx-blocknote",
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: "<div #mountPoint></div>",
+  template: "<div #mountPoint></div><ng-content />",
+  providers: [
+    {
+      provide: BLOCK_NOTE_EDITOR_CONTEXT,
+      useFactory: () => ({
+        editor: inject(NgxBlockNoteComponent).editor,
+        environmentInjector: inject(EnvironmentInjector),
+      }),
+    },
+  ],
 })
 export class NgxBlockNoteComponent<
   BSchema extends BlockSchema = DefaultBlockSchema,

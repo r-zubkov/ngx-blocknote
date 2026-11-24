@@ -1,5 +1,20 @@
 import { expect, test } from "../playwright-fixture";
 
+test("resolves the nearest editor and follows its input on swap", async ({
+  page,
+}) => {
+  await page.goto("/?editor-host&nested");
+
+  const outer = page.getByTestId("outer-context");
+  const inner = page.getByTestId("inner-context");
+  await expect(outer).toHaveText("original");
+  await expect(inner).toHaveText("nested");
+
+  await page.getByRole("button", { name: "Use alternate" }).click();
+  await expect(outer).toHaveText("alternate");
+  await expect(inner).toHaveText("nested");
+});
+
 test("emits editor events and unsubscribes on swap and destroy", async ({
   page,
 }) => {
