@@ -12,9 +12,14 @@ import {
   defaultInlineContentSpecs,
   defaultStyleSpecs,
 } from "@blocknote/core";
-import { createAngularBlockSpec, injectBlockNoteEditor } from "ngx-blocknote";
+import {
+  createAngularBlockSpec,
+  createAngularInlineContentSpec,
+  injectBlockNoteEditor,
+} from "ngx-blocknote";
 import type {
   AngularBlockContext,
+  AngularInlineContentContext,
   NgxBlockNoteChangeEvent,
   NgxBlockNoteComponent,
   NgxBlockNoteFocusChangeEvent,
@@ -117,6 +122,60 @@ export type CalloutTypeChecks = [
     Equal<
       ReturnType<typeof buildCalloutSchema>["blockSchema"]["callout"]["type"],
       "callout"
+    >
+  >,
+];
+
+const mentionConfig = {
+  type: "angularMention",
+  propSchema: { kind: { default: "user", values: ["user", "team"] } },
+  content: "styled",
+} as const;
+
+type MentionContext = AngularInlineContentContext<
+  typeof mentionConfig,
+  B,
+  I & { angularMention: typeof mentionConfig },
+  S
+>;
+type LiveMentionContext = Extract<MentionContext, { renderMode: "live" }>;
+type MentionReplacement = Parameters<
+  LiveMentionContext["updateInlineContent"]
+>[0];
+
+declare class MentionComponent {
+  readonly context: InputSignal<MentionContext>;
+}
+
+export function buildMentionSchema(environmentInjector: EnvironmentInjector) {
+  const angularMention = createAngularInlineContentSpec(mentionConfig, {
+    component: MentionComponent,
+    environmentInjector,
+  });
+  return BlockNoteSchema.create({
+    blockSpecs: { paragraph: defaultBlockSpecs.paragraph },
+    inlineContentSpecs: { ...defaultInlineContentSpecs, angularMention },
+    styleSpecs: { bold: defaultStyleSpecs.bold },
+  });
+}
+
+export type MentionTypeChecks = [
+  Assert<
+    Equal<MentionContext["inlineContent"]["props"]["kind"], "user" | "team">
+  >,
+  Assert<Equal<MentionReplacement["type"], "angularMention">>,
+  Assert<
+    Equal<
+      keyof MentionContext["inlineContent"]["content"][number]["styles"],
+      "bold"
+    >
+  >,
+  Assert<
+    Equal<
+      ReturnType<
+        typeof buildMentionSchema
+      >["inlineContentSchema"]["angularMention"],
+      typeof mentionConfig
     >
   >,
 ];

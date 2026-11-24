@@ -188,6 +188,21 @@ stable descendant via `data-content-dom` or `findContentDOM`. The factory
 returns a BlockNote spec with optional HTML parsing and external serialization
 hooks. Angular owns component resources and BlockNote owns slot contents.
 
+`RENDER-004` exports `createAngularInlineContentSpec(config, options)`,
+`AngularInlineContentSpecOptions`, and `AngularInlineContentContext`. The
+context input carries typed inline content and editor in both render modes.
+Live contexts add the current node, `getPos`, and a typed replacement callback.
+Plain and styled content use a stable inline descendant as `contentDOM`,
+resolved by `data-content-dom` or `findContentDOM`. External HTML uses a
+synchronous snapshot by default. An optional external HTML hook may provide
+custom markup and pair it with the optional parser.
+
+On the BlockNote `0.57.0` baseline the inline render hook forwards the returned
+node-view object to ProseMirror. The adapter uses its `update` method to refresh
+the Angular context while retaining the editable slot. The replacement callback
+reads the current node size through the public editor transaction. The Chromium
+scenario covers typing in the slot followed by replacement.
+
 ## Export policy
 
 Only supported symbols are exported from `public-api.ts`. Internal injection

@@ -348,7 +348,12 @@ const app =
       ? import("./editor-host-fixture").then(({ bootstrapEditorHostFixture }) =>
           bootstrapEditorHostFixture(),
         )
-      : bootstrapApplication(RenderSpikeRootComponent);
+      : new URLSearchParams(location.search).has("inline-content")
+        ? import("./inline-content-fixture").then(
+            ({ bootstrapInlineContentFixture }) =>
+              bootstrapInlineContentFixture(),
+          )
+        : bootstrapApplication(RenderSpikeRootComponent);
 
 app.catch((error: unknown) => {
   console.error(error);

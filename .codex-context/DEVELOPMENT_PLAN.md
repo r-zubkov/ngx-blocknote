@@ -530,7 +530,7 @@ component schemas.
     passed. The packed consumer checked inferred custom block and editor types,
     Node import, SSR, and the Chromium quick start.
 
-- [ ] **RENDER-004 — Implement `createAngularInlineContentSpec`**
+- [x] **RENDER-004 — Implement `createAngularInlineContentSpec`**
   - Dependencies: `RENDER-002`.
   - Work: implement `none/plain/styled`, the update callback, node/getPos
     context, contentDOM, and external HTML.
@@ -538,7 +538,18 @@ component schemas.
     cleanup is correct.
   - Verification: one parameterized browser test for the three content modes and
     one HTML round-trip.
-  - Completion evidence: —
+  - Completion evidence: completed on 2026-11-24. The package root exports
+    `createAngularInlineContentSpec` and its typed context and options. The
+    factory renders all three content modes, exposes the live node and position,
+    and supports HTML snapshots and custom parse/export hooks.
+    `corepack pnpm e2e --project=chromium` passed all seven scenarios. The
+    inline scenario verified cursor and selection at the boundaries, input
+    and styled text, replacement after the editable node changed length, full
+    and lossy HTML round-trips, and cleanup of live and snapshot views.
+    `corepack pnpm format:check`, `corepack pnpm lint`, `corepack pnpm
+    typecheck`, `corepack pnpm test`, and `corepack pnpm pack:check` passed.
+    The packed consumer verified custom schema and style inference, Node
+    import, Angular SSR, and the Chromium quick start.
 
 - [ ] **RENDER-005 — Implement `createAngularStyleSpec`**
   - Dependencies: `RENDER-002`.

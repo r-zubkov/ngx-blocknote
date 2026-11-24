@@ -2,7 +2,11 @@ import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
   testDir: ".",
-  testMatch: ["render-spike.spec.ts", "editor-host.spec.ts"],
+  testMatch: [
+    "render-spike.spec.ts",
+    "editor-host.spec.ts",
+    "inline-content.spec.ts",
+  ],
   globalSetup: "./server.ts",
   fullyParallel: false,
   workers: 1,

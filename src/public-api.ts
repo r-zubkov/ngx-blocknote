@@ -4,6 +4,11 @@ export type {
   AngularBlockContext,
   AngularBlockSpecOptions,
 } from "./create-angular-block-spec";
+export { createAngularInlineContentSpec } from "./create-angular-inline-content-spec";
+export type {
+  AngularInlineContentContext,
+  AngularInlineContentSpecOptions,
+} from "./create-angular-inline-content-spec";
 export { injectBlockNoteEditor } from "./block-note-editor-context";
 export { NgxBlockNoteComponent } from "./ngx-blocknote.component";
 export type {
