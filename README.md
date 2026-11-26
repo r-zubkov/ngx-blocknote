@@ -86,7 +86,7 @@ Run any browser-only editor setup in the browser.
 
 ## Angular custom blocks
 
-Create a regular BlockNote spec with `createAngularBlockSpec(config, options)`
+Create a BlockNote spec with `createAngularBlockSpec(config, options)`
 and register it in `BlockNoteSchema.create({ blockSpecs })`. Pass a standalone
 component and its `EnvironmentInjector` in the options. The component declares
 `context = input.required<AngularBlockContext<typeof config>>()`. For a custom
@@ -95,12 +95,21 @@ remaining type arguments to `AngularBlockContext`.
 
 For `inline` and `plain` content, give BlockNote a stable, initially empty
 descendant marked `data-content-dom`, or provide a `findContentDOM` callback.
-BlockNote manages the contents of that element. A `none` block needs no slot.
+BlockNote manages the contents of that element.
 Read `context()` and narrow its `renderMode` to `live` before calling
 `updateBlock` to update the block's props or content.
 
+For a layout block, set `content: "none"` and `layoutOnly: true`. Its component
+provides a stable, empty descendant marked `data-frame-slot` for the child
+blocks. Use `findFrameSlot` to resolve a custom slot. To wrap a regular block's
+content and children, pass a second component in `frame: { component, findFrameSlot }`.
+Both components use the same typed context. Set `contenteditable="false"` on
+frame controls outside the slot and let the slot inherit the editor's editable
+state.
+
 For external HTML, provide `toExternalHTML` to customize the markup. Returning
-`undefined` uses an Angular snapshot that releases its view immediately after
-rendering. An optional `parse` callback recognizes imported HTML and returns
+`undefined` uses Angular snapshots of the content and frame, with each view
+released immediately after rendering. A custom export can supply `childrenDOM`
+to keep nested blocks inside its markup. An optional `parse` callback recognizes imported HTML and returns
 typed block props. Use BlockNote's `blocksToFullHTML` to preserve the complete
 block structure for an HTML round trip.

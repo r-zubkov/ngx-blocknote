@@ -221,6 +221,15 @@ BlockNote's parser and style attributes are reused. The Chromium test covers
 mark creation and removal, selection, clipboard HTML, serialization, and
 unmount/remount.
 
+`RENDER-006` maps layout-only components and optional frames for regular
+blocks to BlockNote's public `renderFrame` hook. Both use
+`AngularBlockContext` and the shared synchronous renderer. The frame provides
+one stable descendant via `data-frame-slot` or `findFrameSlot`. BlockNote
+owns the slot's content, stamps layout block identity and props on the frame
+root, and controls editability. Full and lossy HTML use detached snapshots.
+An explicit external HTML override can choose where children go via
+`childrenDOM`.
+
 ## Export policy
 
 Only supported symbols are exported from `public-api.ts`. Internal injection

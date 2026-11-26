@@ -7,6 +7,7 @@ export default defineConfig({
     "editor-host.spec.ts",
     "inline-content.spec.ts",
     "style.spec.ts",
+    "frame.spec.ts",
   ],
   globalSetup: "./server.ts",
   fullyParallel: false,

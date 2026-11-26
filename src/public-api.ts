@@ -2,6 +2,7 @@
 export { createAngularBlockSpec } from "./create-angular-block-spec";
 export type {
   AngularBlockContext,
+  AngularBlockFrameOptions,
   AngularBlockSpecOptions,
 } from "./create-angular-block-spec";
 export { createAngularInlineContentSpec } from "./create-angular-inline-content-spec";

@@ -44,6 +44,19 @@ export type AngularBlockContext<
     | Readonly<{ renderMode: "external" }>
   );
 
+export interface AngularBlockFrameOptions<
+  Config extends AngularBlockConfig,
+  B extends BlockSchema = Record<Config["type"], Config>,
+  I extends InlineContentSchema = DefaultInlineContentSchema,
+  S extends StyleSchema = DefaultStyleSchema,
+> {
+  readonly component: Type<{
+    readonly context: InputSignal<AngularBlockContext<Config, B, I, S>>;
+  }>;
+  /** Resolves a stable descendant for the block and its children. Defaults to `[data-frame-slot]`. */
+  readonly findFrameSlot?: (host: HTMLElement) => HTMLElement | null;
+}
+
 export interface AngularBlockSpecOptions<
   Config extends AngularBlockConfig,
   B extends BlockSchema = Record<Config["type"], Config>,
@@ -56,19 +69,27 @@ export interface AngularBlockSpecOptions<
   }>;
   /** Resolves the stable editable descendant. Defaults to `[data-content-dom]`. */
   readonly findContentDOM?: (host: HTMLElement) => HTMLElement | null;
+  /** Resolves the frame slot for a layout-only block. Defaults to [data-frame-slot]. */
+  readonly findFrameSlot?: (host: HTMLElement) => HTMLElement | null;
+  /** An Angular frame around the block content and its children. */
+  readonly frame?: AngularBlockFrameOptions<Config, B, I, S>;
   readonly parse?: BlockImplementation<
     Config["type"],
     Config["propSchema"],
     Config["content"]
   >["parse"];
-  /** Returning undefined uses a synchronous snapshot of the component. */
+  /** Returning undefined uses the Angular content and frame snapshots. */
   readonly toExternalHTML?: (context: {
     readonly block: AngularBlockContext<Config, B, I, S>["block"];
     readonly editor: BlockNoteEditor<B, I, S>;
     readonly renderMode: "external";
     readonly nestingLevel: number;
   }) =>
-    | { dom: HTMLElement | DocumentFragment; contentDOM?: HTMLElement }
+    | {
+        dom: HTMLElement | DocumentFragment;
+        contentDOM?: HTMLElement;
+        childrenDOM?: HTMLElement;
+      }
     | undefined;
 }
 
@@ -80,11 +101,13 @@ export function createAngularBlockSpec<
   I extends InlineContentSchema = DefaultInlineContentSchema,
   S extends StyleSchema = DefaultStyleSchema,
 >(
-  config: BlockConfig<Name, Props, Content> & { readonly layoutOnly?: false },
+  config: BlockConfig<Name, Props, Content>,
   {
     environmentInjector,
     component,
     findContentDOM = (host) => host.querySelector("[data-content-dom]"),
+    findFrameSlot,
+    frame,
     parse,
     toExternalHTML,
   }: AngularBlockSpecOptions<
@@ -96,9 +119,9 @@ export function createAngularBlockSpec<
 ) {
   type Config = BlockConfig<Name, Props, Content>;
   type Context = AngularBlockContext<Config, B, I, S>;
-  type Render = NonNullable<
-    BlockImplementation<Name, Props, Content>["render"]
-  >;
+  type Implementation = BlockImplementation<Name, Props, Content>;
+  type Render = NonNullable<Implementation["render"]>;
+  const frameOptions = config.layoutOnly ? { component, findFrameSlot } : frame;
 
   function checkBrowser(): void {
     if (!isPlatformBrowser(environmentInjector.get(PLATFORM_ID))) {
@@ -131,46 +154,92 @@ export function createAngularBlockSpec<
     return { dom, contentDOM };
   }
 
-  return createBlockSpec<Name, Props, Content>(config, {
-    parse,
-    render(block, editor) {
+  function liveContext(block: { id: string }, editor: Parameters<Render>[1]) {
+    const updateBlock: Extract<
+      Context,
+      { renderMode: "live" }
+    >["updateBlock"] = (update) => {
+      editor.updateBlock(
+        block.id,
+        update as Parameters<typeof editor.updateBlock>[1],
+      );
+    };
+    return (current: unknown): Context => ({
+      ...contextData(current, editor),
+      renderMode: "live",
+      updateBlock,
+    });
+  }
+
+  const render: Render = function (block, editor) {
+    checkBrowser();
+    const data = contextData(block, editor);
+    if (this.renderType !== "nodeView") {
+      return snapshot({ ...data, renderMode: "external" });
+    }
+
+    const context = liveContext(block, editor);
+    const view = renderView(context(block));
+
+    return {
+      dom: view.dom,
+      contentDOM: view.contentDOM,
+      destroy: view.destroy,
+      update: () => {
+        const current = editor.getBlock(block.id);
+        if (current?.type !== config.type) {
+          return false;
+        }
+        view.update({ context: context(current) });
+        return true;
+      },
+    };
+  };
+
+  function createFrameRenderer(
+    options: AngularBlockFrameOptions<Config, B, I, S>,
+  ): NonNullable<Implementation["renderFrame"]> {
+    const findSlot =
+      options.findFrameSlot ??
+      ((host: HTMLElement) =>
+        host.querySelector<HTMLElement>("[data-frame-slot]"));
+    return function (block, editor) {
       checkBrowser();
-      const data = contextData(block, editor);
-      if (this.renderType !== "nodeView") {
-        return snapshot({ ...data, renderMode: "external" });
+      // The frame hook supplies arbitrary inline and style schemas upstream.
+      const owningEditor = editor as unknown as Parameters<Render>[1];
+      const context = liveContext(block, owningEditor);
+      const live = this.renderType === "nodeView";
+      const view = createAngularView({
+        component: options.component,
+        environmentInjector,
+        hostElement: environmentInjector.get(DOCUMENT).createElement("div"),
+        inputs: {
+          context: live
+            ? context(block)
+            : { ...contextData(block, owningEditor), renderMode: "external" },
+        },
+        findContentDOM: findSlot,
+      });
+      // createAngularView validates the required slot and tears down on failure.
+      const slot = view.contentDOM!;
+      slot.setAttribute("data-frame-slot", "");
+      if (!live) {
+        view.destroy();
+        return { dom: view.dom, slot };
       }
-
-      const updateBlock: Extract<
-        Context,
-        { renderMode: "live" }
-      >["updateBlock"] = (update) => {
-        editor.updateBlock(
-          block.id,
-          update as Parameters<typeof editor.updateBlock>[1],
-        );
-      };
-      const view = renderView({ ...data, renderMode: "live", updateBlock });
-
       return {
         dom: view.dom,
-        contentDOM: view.contentDOM,
+        slot,
         destroy: view.destroy,
-        update: () => {
-          const current = editor.getBlock(block.id);
-          if (current?.type !== config.type) {
-            return false;
-          }
-          view.update({
-            context: {
-              ...contextData(current, editor),
-              renderMode: "live",
-              updateBlock,
-            },
-          });
-          return true;
-        },
+        update: (current) => view.update({ context: context(current) }),
       };
-    },
+    };
+  }
+
+  return createBlockSpec<Name, Props, Content>(config, {
+    parse,
+    render: config.layoutOnly ? undefined : render,
+    renderFrame: frameOptions && createFrameRenderer(frameOptions),
     toExternalHTML(block, editor, { nestingLevel } = { nestingLevel: 0 }) {
       checkBrowser();
       const context = {
@@ -178,7 +247,8 @@ export function createAngularBlockSpec<
         renderMode: "external",
       } as const;
       return (
-        toExternalHTML?.({ ...context, nestingLevel }) ?? snapshot(context)
+        toExternalHTML?.({ ...context, nestingLevel }) ??
+        (frameOptions ? undefined : snapshot(context))
       );
     },
   })();

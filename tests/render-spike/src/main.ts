@@ -357,7 +357,11 @@ const app =
           ? import("./style-fixture").then(({ bootstrapStyleFixture }) =>
               bootstrapStyleFixture(),
             )
-          : bootstrapApplication(RenderSpikeRootComponent);
+          : new URLSearchParams(location.search).has("frame")
+            ? import("./frame-fixture").then(({ bootstrapFrameFixture }) =>
+                bootstrapFrameFixture(),
+              )
+            : bootstrapApplication(RenderSpikeRootComponent);
 
 app.catch((error: unknown) => {
   console.error(error);

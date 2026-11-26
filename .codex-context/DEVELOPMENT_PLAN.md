@@ -572,14 +572,24 @@ component schemas.
     passed. The packed consumer verified package-root style and editor
     types, Node import, SSR, and the Chromium quick start.
 
-- [ ] **RENDER-006 — Support layout blocks and frames**
+- [x] **RENDER-006 — Support layout blocks and frames**
   - Dependencies: `RENDER-003`.
   - Work: implement `layoutOnly`, children slot, frame root, `renderFrame`, and
     BlockNote `0.57` editable-region semantics.
   - Acceptance: nested children edit/move correctly; attributes and cleanup are
     correct.
   - Verification: one focused nested layout/frame browser scenario.
-  - Completion evidence: —
+  - Completion evidence: completed on 2026-11-26. The factory uses BlockNote's
+    public `renderFrame` hook for layout-only blocks and optional frames around
+    regular blocks. Angular renders the frame and BlockNote manages the slot.
+    `corepack pnpm e2e --project=chromium` passed all nine scenarios. The frame
+    scenario verified nested editing and reordering, layout identity and props
+    on the frame root, inherited read-only state, full HTML round-trip, lossy
+    HTML export, and zero surviving Angular views after export, unmount, and
+    deletion. `corepack pnpm format:check`, `corepack pnpm lint`,
+    `corepack pnpm typecheck`, `corepack pnpm test`, and
+    `corepack pnpm pack:check` passed. The packed consumer verified package-root
+    types, Node import, Angular SSR, and basic editing in Chromium.
 
 - [ ] **RENDER-007 — Complete the custom-schema milestone**
   - Dependencies: `RENDER-003`–`RENDER-006`.
