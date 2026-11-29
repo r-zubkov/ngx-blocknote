@@ -98,8 +98,11 @@ function checkPackedBrowser(installManifest: string, angularCli: string): void {
   const styles = readme.match(
     /## Styles and fonts\r?\n[\s\S]*?\n```css\r?\n([\s\S]+?)\r?\n```/,
   )?.[1];
+  const customSchema = readme.match(
+    /### Alert, mention, text style, and layout\r?\n[\s\S]*?\n```ts\r?\n([\s\S]+?)\r?\n```/,
+  )?.[1];
   assert.ok(
-    quickStart && styles,
+    quickStart && styles && customSchema,
     "Expected the TypeScript and CSS examples in the packed README",
   );
 
@@ -109,7 +112,21 @@ function checkPackedBrowser(installManifest: string, angularCli: string): void {
   );
   writeFileSync(join(fixture, "packed-app", "main.ts"), quickStart);
   writeFileSync(join(fixture, "packed-app", "styles.css"), styles);
+  writeFileSync(join(fixture, "packed-app", "custom-schema.ts"), customSchema);
   runNode([angularCli, "build", "packed-app"]);
+  runNode([
+    angularCli,
+    "build",
+    "packed-app",
+    "--configuration",
+    "custom-schema",
+  ]);
+
+  const customBrowserDir = join(fixture, "build-custom", "browser");
+  const customHtml = readFileSync(join(customBrowserDir, "index.html"), "utf8");
+  assert.match(customHtml, /<custom-schema-editor\b[^>]*>/);
+  assert.match(customHtml, /<div class="ngx-blocknote-mount"><\/div>/);
+  assert.doesNotMatch(customHtml, /contenteditable|data-alert=/);
 
   execFileSync(
     process.execPath,
@@ -125,6 +142,7 @@ function checkPackedBrowser(installManifest: string, angularCli: string): void {
       env: {
         ...process.env,
         PACKED_CONSUMER_BROWSER_DIR: join(fixture, "build", "browser"),
+        PACKED_CUSTOM_SCHEMA_BROWSER_DIR: customBrowserDir,
       },
     },
   );
@@ -156,6 +174,9 @@ try {
       manifest.dependencies["ngx-blocknote"] = "file:./ngx-blocknote.tgz";
       const angularVersion = manifest.dependencies["@angular/core"];
       assert.ok(angularVersion, "Expected an Angular version in the fixture");
+      for (const name of ["router", "ssr"]) {
+        manifest.dependencies[`@angular/${name}`] = angularVersion;
+      }
       for (const name of ["build", "cli", "compiler-cli"]) {
         manifest.devDependencies[`@angular/${name}`] = angularVersion;
       }

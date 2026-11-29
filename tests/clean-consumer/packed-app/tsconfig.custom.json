@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "files": [
+    "custom-main.ts",
+    "custom-server.ts",
+    "custom-schema-types.ts",
+    "../styles.d.ts"
+  ]
+}

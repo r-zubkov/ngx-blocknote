@@ -14,6 +14,18 @@
             "tsConfig": "packed-app/tsconfig.json",
             "outputPath": "build",
             "optimization": false
+          },
+          "configurations": {
+            "custom-schema": {
+              "browser": "packed-app/custom-main.ts",
+              "server": "packed-app/custom-server.ts",
+              "tsConfig": "packed-app/tsconfig.custom.json",
+              "outputPath": "build-custom",
+              "prerender": {
+                "discoverRoutes": false,
+                "routesFile": "packed-app/prerender-routes.txt"
+              }
+            }
           }
         }
       }

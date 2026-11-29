@@ -113,3 +113,160 @@ released immediately after rendering. A custom export can supply `childrenDOM`
 to keep nested blocks inside its markup. An optional `parse` callback recognizes imported HTML and returns
 typed block props. Use BlockNote's `blocksToFullHTML` to preserve the complete
 block structure for an HTML round trip.
+
+### Alert, mention, text style, and layout
+
+Save this example as `custom-schema.ts` and use `CustomSchemaEditor` as a
+standalone Angular route component or embed `<custom-schema-editor />` in
+another component. Load the same global styles as in the quick start.
+
+The layout's frame slot holds an alert block. The alert's content slot holds
+editable text with a styled word and an atomic mention. The mention displays
+its label from props, while the text style leaves its text slot for BlockNote.
+The example creates its editor in the route component's injection environment.
+On the server, the host renders an empty mount element.
+
+```ts
+import {
+  ChangeDetectionStrategy,
+  Component,
+  EnvironmentInjector,
+  inject,
+  input,
+} from "@angular/core";
+import {
+  BlockNoteEditor,
+  BlockNoteSchema,
+  defaultBlockSpecs,
+  defaultInlineContentSpecs,
+  defaultStyleSpecs,
+} from "@blocknote/core";
+import {
+  createAngularBlockSpec,
+  createAngularInlineContentSpec,
+  createAngularStyleSpec,
+  NgxBlockNoteComponent,
+  type AngularBlockContext,
+  type AngularInlineContentContext,
+  type AngularStyleContext,
+} from "ngx-blocknote";
+
+const alertConfig = {
+  type: "alert",
+  content: "inline",
+  propSchema: { tone: { default: "info", values: ["info", "warning"] } },
+} as const;
+
+const layoutConfig = {
+  type: "layout",
+  layoutOnly: true,
+  content: "none",
+  propSchema: {},
+} as const;
+
+const mentionConfig = {
+  type: "mention",
+  content: "none",
+  propSchema: { label: { default: "" } },
+} as const;
+
+const emphasisConfig = { type: "emphasis", propSchema: "string" } as const;
+
+@Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <aside [attr.data-alert]="context().block.props.tone">
+      <strong contenteditable="false">{{ context().block.props.tone }}</strong>
+      <div data-content-dom></div>
+    </aside>
+  `,
+})
+class AlertBlock {
+  readonly context = input.required<AngularBlockContext<typeof alertConfig>>();
+}
+
+@Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<section aria-label="Grouped blocks" data-frame-slot></section>`,
+})
+class LayoutBlock {
+  readonly context = input.required<AngularBlockContext<typeof layoutConfig>>();
+}
+
+@Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<span contenteditable="false">@{{ context().inlineContent.props.label }}</span>`,
+})
+class Mention {
+  readonly context =
+    input.required<AngularInlineContentContext<typeof mentionConfig>>();
+}
+
+@Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<mark [attr.data-emphasis]="context().value" data-content-dom></mark>`,
+})
+class Emphasis {
+  readonly context = input.required<AngularStyleContext<typeof emphasisConfig>>();
+}
+
+export function createCustomEditor(environmentInjector: EnvironmentInjector) {
+  const schema = BlockNoteSchema.create({
+    blockSpecs: {
+      paragraph: defaultBlockSpecs.paragraph,
+      alert: createAngularBlockSpec(alertConfig, {
+        component: AlertBlock,
+        environmentInjector,
+      }),
+      layout: createAngularBlockSpec(layoutConfig, {
+        component: LayoutBlock,
+        environmentInjector,
+      }),
+    },
+    inlineContentSpecs: {
+      ...defaultInlineContentSpecs,
+      mention: createAngularInlineContentSpec(mentionConfig, {
+        component: Mention,
+        environmentInjector,
+      }),
+    },
+    styleSpecs: {
+      ...defaultStyleSpecs,
+      emphasis: createAngularStyleSpec(emphasisConfig, {
+        component: Emphasis,
+        environmentInjector,
+      }),
+    },
+  });
+
+  return BlockNoteEditor.create({
+    schema,
+    initialContent: [
+      {
+        type: "layout",
+        children: [
+          {
+            type: "alert",
+            props: { tone: "warning" },
+            content: [
+              { type: "text", text: "Review", styles: { emphasis: "urgent" } },
+              " with ",
+              { type: "mention", props: { label: "Ada" } },
+            ],
+          },
+        ],
+      },
+    ],
+  });
+}
+
+@Component({
+  selector: "custom-schema-editor",
+  imports: [NgxBlockNoteComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<ngx-blocknote [editor]="editor" />`,
+})
+export class CustomSchemaEditor {
+  protected readonly editor = createCustomEditor(inject(EnvironmentInjector));
+}
+```

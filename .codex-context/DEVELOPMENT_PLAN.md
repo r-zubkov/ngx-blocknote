@@ -591,14 +591,25 @@ component schemas.
     `corepack pnpm pack:check` passed. The packed consumer verified package-root
     types, Node import, Angular SSR, and basic editing in Chromium.
 
-- [ ] **RENDER-007 — Complete the custom-schema milestone**
+- [x] **RENDER-007 — Complete the custom-schema milestone**
   - Dependencies: `RENDER-003`–`RENDER-006`.
   - Work: add alert/mention/style/layout examples to the README and packed
     consumer fixtures, plus packed-consumer type tests.
   - Acceptance: the custom schema is fully typed without public `any`; SSR is
     safe; route teardown leaves no views.
   - Verification: pack fixture compile, Chromium e2e, and leak assertion.
-  - Completion evidence: —
+  - Completion evidence: completed on 2026-11-29. `corepack pnpm pack:check`
+    installed the production tarball in a clean Angular 22 consumer and
+    compiled the custom schema directly from the packed README. Type
+    assertions verified the alert props, layout content, mention props,
+    style value, and schema-specific host event. The prerendered route
+    contained an empty editor mount. Both packed Chromium scenarios passed.
+    The custom schema reused the server mount during hydration, rendered all
+    four custom views, and returned from five attached Angular views to the
+    one-view baseline after each of two route exits. `corepack pnpm
+    e2e --project=chromium` passed all nine workspace scenarios.
+    `corepack pnpm format:check`, `corepack pnpm lint`,
+    `corepack pnpm typecheck`, and `corepack pnpm test` passed.
 
 **Milestone M2:** the complete Angular adapter with framework-native custom
 schemas.
