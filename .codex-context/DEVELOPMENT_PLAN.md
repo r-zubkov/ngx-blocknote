@@ -631,6 +631,7 @@ schemas.
   | Mount, unmount, remount, and editor ownership | [Editor host e2e](../tests/render-spike/editor-host.spec.ts) removes and restores the host with the same caller-owned editor and checks mount and unmount counts. |
   | Editor swap and scoped editor context | [Editor host e2e](../tests/render-spike/editor-host.spec.ts) checks the old editor unmounts before the new one mounts and that nested consumers keep their nearest editor. |
   | Basic editing and editable/read-only state | [Packed quick start e2e](../tests/packed-consumer.spec.ts) edits by keyboard, verifies read-only rejects typing, and restores editability. [Editor host e2e](../tests/render-spike/editor-host.spec.ts) checks the input changes without remounting and preserves keyboard access. |
+  | Default BlockNote schema | [Editor host e2e](../tests/render-spike/editor-host.spec.ts) renders every default block in one mixed document and verifies its preservation across unmount and remount. |
   | Content, selection, and focus outputs | [Editor host e2e](../tests/render-spike/editor-host.spec.ts) checks payloads and listener cleanup on swap and teardown. The [packed type fixture](../tests/clean-consumer/event-types.ts) checks package-root event types. |
   | Store-to-signal conversion | [Chromium unit tests](../tests/browser/store-signal.spec.ts) check selection, equality, and unsubscribe on destroy. |
   | Angular custom block, inline content, style, and frame renderers | The [block](../tests/render-spike/render-spike.spec.ts), [inline content](../tests/render-spike/inline-content.spec.ts), [style](../tests/render-spike/style.spec.ts), and [frame](../tests/render-spike/frame.spec.ts) scenarios exercise live rendering, editing, HTML round-trips, and teardown. The [renderer lifecycle test](../src/angular-view-renderer.spec.ts) covers failed renders. The [packed schema type fixture](../tests/clean-consumer/packed-app/custom-schema-types.ts) checks public inference. |
@@ -704,6 +705,23 @@ schemas.
     `corepack pnpm format:check`, `corepack pnpm lint`, `corepack pnpm typecheck`,
     and `corepack pnpm test` passed. The packed install emitted existing
     transitive WASM parser peer warnings from `@angular/build`.
+
+- [x] **QA-004 — Verify mounting with every default BlockNote block**
+  - Dependencies: `QA-001`.
+  - Work: add one mixed-document browser scenario using the default schema.
+  - Acceptance: every default block renders in document order, the host DOM
+    is removed on unmount, and the same editor preserves the full document
+    and renders it again on remount.
+  - Verification: `pnpm e2e --project=chromium`, `pnpm format:check`,
+    `pnpm lint`, `pnpm typecheck`, and `pnpm test`.
+  - Completion evidence: completed on 2026-11-30. `corepack pnpm e2e
+    --project=chromium` passed all ten scenarios. The new scenario checked that
+    the fixture covers all 14 entries in `defaultBlockSpecs`, verified visible
+    blocks in document order before and after remount, and compared the full
+    public editor document across both transitions. Media and file blocks use
+    their empty placeholders. `corepack pnpm format:check`, `corepack pnpm lint`,
+    and `corepack pnpm typecheck` passed. `corepack pnpm test` built the library
+    and passed five browser tests and three clean-consumer Node smoke checks.
 
 ### Stage 5 — Documentation and Release
 

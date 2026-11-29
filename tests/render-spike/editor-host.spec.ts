@@ -1,3 +1,4 @@
+import { defaultBlockSpecs, type Block } from "@blocknote/core";
 import { expect, test } from "../playwright-fixture";
 
 test("hydrates the server mount element and mounts one editor", async ({
@@ -109,6 +110,44 @@ test("unmounts the caller-owned editor and mounts it again in a fresh host", asy
   await expect(host).toHaveCount(0);
   await expect(lifecycle).toHaveAttribute("data-mounts", "2");
   await expect(lifecycle).toHaveAttribute("data-unmounts", "2");
+});
+
+test("renders every default block and preserves the document on remount", async ({
+  page,
+}) => {
+  await page.goto("/?editor-host&default-blocks");
+
+  const host = page.locator("ngx-blocknote");
+  const editor = host.locator(".bn-editor");
+  const blocks = editor.locator("[data-content-type]");
+  const document = page.getByTestId("document");
+  await expect(editor).toBeVisible();
+  const original = await document.innerText();
+  const originalBlocks = JSON.parse(original) as Block[];
+  const types = originalBlocks.map((block) => block.type);
+  expect([...types].sort()).toEqual(Object.keys(defaultBlockSpecs).sort());
+
+  const expectRenderedBlocks = async () => {
+    await expect(blocks).toHaveCount(types.length);
+    for (const [index, type] of types.entries()) {
+      const block = blocks.nth(index);
+      await expect(block).toHaveAttribute("data-content-type", type);
+      await expect(block).toBeVisible();
+    }
+    await expect(
+      editor.getByRole("heading", { name: "Mixed document" }),
+    ).toBeVisible();
+    await expect(editor.getByRole("cell", { name: "Right" })).toBeVisible();
+  };
+
+  await expectRenderedBlocks();
+  await page.getByRole("button", { name: "Remove host" }).click();
+  await expect(host).toHaveCount(0);
+  await expect(document).toHaveText(original);
+
+  await page.getByRole("button", { name: "Restore host" }).click();
+  await expectRenderedBlocks();
+  await expect(document).toHaveText(original);
 });
 
 test("swaps editors and updates editable state without remounting", async ({

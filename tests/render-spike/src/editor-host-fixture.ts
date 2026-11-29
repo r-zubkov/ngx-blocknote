@@ -209,6 +209,57 @@ class EditorHostFixture {
   }
 }
 
+@Component({
+  selector: "render-spike-root",
+  imports: [NgxBlockNoteComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <button type="button" (click)="mounted.set(!mounted())">
+      {{ mounted() ? "Remove host" : "Restore host" }}
+    </button>
+    @if (mounted()) {
+      <ngx-blocknote [editor]="editor" />
+    }
+    <output data-testid="document" hidden>{{ documentJson }}</output>
+  `,
+})
+class DefaultBlocksFixture {
+  protected readonly mounted = signal(true);
+  protected readonly editor = BlockNoteEditor.create({
+    initialContent: [
+      { type: "heading", content: "Mixed document" },
+      { type: "paragraph", content: "An ordinary paragraph" },
+      { type: "bulletListItem", content: "Bulleted item" },
+      { type: "numberedListItem", content: "Numbered item" },
+      {
+        type: "checkListItem",
+        content: "Checked item",
+        props: { checked: true },
+      },
+      { type: "toggleListItem", content: "Toggle item" },
+      { type: "quote", content: "Quoted text" },
+      { type: "codeBlock", content: "const answer = 42;" },
+      {
+        type: "table",
+        content: { type: "tableContent", rows: [{ cells: ["Left", "Right"] }] },
+      },
+      { type: "divider" },
+      { type: "image" },
+      { type: "video" },
+      { type: "audio" },
+      { type: "file" },
+    ],
+  });
+
+  protected get documentJson(): string {
+    return JSON.stringify(this.editor.document);
+  }
+}
+
 export function bootstrapEditorHostFixture() {
-  return bootstrapApplication(EditorHostFixture);
+  return bootstrapApplication(
+    new URLSearchParams(location.search).has("default-blocks")
+      ? DefaultBlocksFixture
+      : EditorHostFixture,
+  );
 }
