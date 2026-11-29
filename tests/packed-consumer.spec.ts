@@ -74,28 +74,73 @@ test("the packed custom schema hydrates and releases views on route teardown", a
   const countViews = page.getByRole("button", { name: "Count attached views" });
   const count = page.getByRole("status");
 
-  for (let visit = 0; visit < 2; visit++) {
+  for (let visit = 0; visit < 10; visit++) {
+    if (visit > 0) {
+      await page.getByRole("link", { name: "Editor" }).click();
+    }
     await expect(editor).toHaveCount(1);
     await expect(alert.locator('mark[data-emphasis="urgent"]')).toHaveText(
       "Review",
     );
     await expect(alert.getByText("@Ada", { exact: true })).toBeVisible();
-    expect(
-      await mount.evaluate(
-        (element) => Reflect.get(window, "serverMount") === element,
-      ),
-    ).toBe(visit === 0);
+    if (visit === 0) {
+      expect(
+        await mount.evaluate((element) => {
+          const reused = Reflect.get(window, "serverMount") === element;
+          Reflect.deleteProperty(window, "serverMount");
+          return reused;
+        }),
+      ).toBe(true);
+    }
     await countViews.click();
     await expect(count).toHaveText("Attached views: 5");
 
     await page.getByRole("link", { name: "Home" }).click();
     await expect(page.getByRole("heading", { name: "Home" })).toBeVisible();
     await expect(editor).toHaveCount(0);
+    await expect(mount).toHaveCount(0);
     await countViews.click();
     await expect(count).toHaveText("Attached views: 1");
+  }
+});
 
-    if (visit === 0) {
-      await page.getByRole("link", { name: "Editor" }).click();
-    }
+test("typing in the packed editor does not check the unrelated app shell", async ({
+  page,
+}) => {
+  await openPackedApp(page, process.env["PACKED_CUSTOM_SCHEMA_BROWSER_DIR"]);
+
+  const app = page.locator("app-root");
+  const content = page
+    .getByRole("textbox")
+    .locator('aside[data-alert="warning"] > div[data-content-dom]');
+  await expect(content).toHaveText("Review with @Ada");
+
+  // An Angular-handled click verifies the probe before measuring native typing.
+  const beforeClick = Number(await app.getAttribute("data-shell-checks"));
+  await page.getByRole("button", { name: "Count attached views" }).click();
+  await expect(page.getByRole("status")).toHaveText("Attached views: 5");
+  await expect
+    .poll(async () => Number(await app.getAttribute("data-shell-checks")))
+    .toBeGreaterThan(beforeClick);
+
+  // Let Angular's frame/timer scheduler flush between keys so batching cannot
+  // hide a shell check scheduled by each individual edit.
+  const settledShellChecks = () =>
+    app.evaluate(async (element) => {
+      await new Promise<void>((resolve) => {
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+      });
+      return Number(element.getAttribute("data-shell-checks"));
+    });
+
+  await content.click();
+  await page.keyboard.press("End");
+  const baseline = await settledShellChecks();
+  let expected = "Review with @Ada";
+  for (const letter of "budget") {
+    await page.keyboard.type(letter);
+    expected += letter;
+    await expect(content).toHaveText(expected);
+    expect(await settledShellChecks()).toBe(baseline);
   }
 });

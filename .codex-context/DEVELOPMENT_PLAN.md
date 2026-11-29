@@ -655,7 +655,7 @@ schemas.
     `corepack pnpm typecheck` passed. The packed installation emitted peer
     warnings for the Angular build tool's transitive WASM parser dependencies.
 
-- [ ] **QA-002 — Run the performance and leak audit**
+- [x] **QA-002 — Run the performance and leak audit**
   - Dependencies: `QA-001`.
   - Work: check the two main risks: repeated route navigation does not leak, and
     typing does not trigger application-wide change detection on every
@@ -665,7 +665,21 @@ schemas.
     recorded.
   - Verification: one repeated-navigation scenario and one change-detection
     counter.
-  - Completion evidence: —
+  - Budgets: 10 editor route exits with zero editor mounts and exactly one
+    attached Angular view after each exit. Six separately observed key edits
+    with zero additional checks of the eager application shell.
+  - Completion evidence: completed on 2026-11-29.
+    `corepack pnpm pack:check` passed the production build, clean-consumer
+    type fixtures, three Node smoke checks, and all three packed Chromium
+    scenarios. The view count was five on the editor route and returned to
+    one after every exit. The shell check counter advanced on an
+    Angular-handled click and stayed flat through all six edits. The eager
+    shell detects checks outside the editor while allowing targeted renderer
+    updates. `corepack pnpm e2e --project=chromium` passed all nine scenarios.
+    `corepack pnpm test` passed five Chromium tests and three Node smoke
+    checks. `corepack pnpm format:check`, `corepack pnpm lint`, and
+    `corepack pnpm typecheck` passed. The packed install emitted the existing
+    transitive WASM parser peer warnings from `@angular/build`.
 
 - [ ] **QA-003 — Verify the browser and SSR matrix**
   - Dependencies: `QA-001`, `CORE-007`.
