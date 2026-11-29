@@ -616,7 +616,7 @@ schemas.
 
 ### Stage 4 — Stabilization
 
-- [ ] **QA-001 — Complete the adapter parity matrix**
+- [x] **QA-001 — Complete the adapter parity matrix**
   - Dependencies: `CORE-008`, `RENDER-007`.
   - Work: cover mount/remount, basic editing, outputs, editable/read-only,
     custom schemas, SSR/hydration, and route teardown. Do not duplicate core
@@ -625,7 +625,35 @@ schemas.
     upstream limitation; UI-only capabilities are marked out of scope.
   - Verification: compact Chromium critical-path suite and a list of excluded
     upstream/UI behavior.
-  - Completion evidence: —
+
+  | Adapter capability | Verification |
+  | --- | --- |
+  | Mount, unmount, remount, and editor ownership | [Editor host e2e](../tests/render-spike/editor-host.spec.ts) removes and restores the host with the same caller-owned editor and checks mount and unmount counts. |
+  | Editor swap and scoped editor context | [Editor host e2e](../tests/render-spike/editor-host.spec.ts) checks the old editor unmounts before the new one mounts and that nested consumers keep their nearest editor. |
+  | Basic editing and editable/read-only state | [Packed quick start e2e](../tests/packed-consumer.spec.ts) edits by keyboard, verifies read-only rejects typing, and restores editability. [Editor host e2e](../tests/render-spike/editor-host.spec.ts) checks the input changes without remounting and preserves keyboard access. |
+  | Content, selection, and focus outputs | [Editor host e2e](../tests/render-spike/editor-host.spec.ts) checks payloads and listener cleanup on swap and teardown. The [packed type fixture](../tests/clean-consumer/event-types.ts) checks package-root event types. |
+  | Store-to-signal conversion | [Chromium unit tests](../tests/browser/store-signal.spec.ts) check selection, equality, and unsubscribe on destroy. |
+  | Angular custom block, inline content, style, and frame renderers | The [block](../tests/render-spike/render-spike.spec.ts), [inline content](../tests/render-spike/inline-content.spec.ts), [style](../tests/render-spike/style.spec.ts), and [frame](../tests/render-spike/frame.spec.ts) scenarios exercise live rendering, editing, HTML round-trips, and teardown. The [renderer lifecycle test](../src/angular-view-renderer.spec.ts) covers failed renders. The [packed schema type fixture](../tests/clean-consumer/packed-app/custom-schema-types.ts) checks public inference. |
+  | Node import, SSR, styles, and hydration | [Installed consumer smoke tests](../tests/clean-consumer/smoke.test.ts) check DOM-free import, server rendering, and asset resolution. [Editor host e2e](../tests/render-spike/editor-host.spec.ts) and [packed custom schema e2e](../tests/packed-consumer.spec.ts) check that hydration reuses the server mount. |
+  | Route teardown | [Packed custom schema e2e](../tests/packed-consumer.spec.ts) checks that the editor DOM disappears and the attached Angular view count returns to baseline on each of two route exits. |
+
+  Upstream coverage remains with BlockNote for history, clipboard handling,
+  document operations, and collaboration. Adapter clipboard and serialization
+  checks cover the Angular custom-renderer boundary. UI capabilities such as
+  toolbars, menus, side controls, and concrete UI library integrations are out
+  of scope.
+
+  - Completion evidence: completed on 2026-11-29. The existing suite covered
+    every adapter row above. `corepack pnpm e2e --project=chromium` passed all
+    nine workspace scenarios. `corepack pnpm pack:check` built the production
+    tarball, installed it in a clean Angular 22 consumer, and passed the type
+    fixtures, all three Node smoke checks, and both packed Chromium scenarios.
+    The attached view count returned from five to the one-view baseline on
+    both route exits. `corepack pnpm test` passed all five Chromium tests,
+    built the library, and passed all three clean-consumer smoke tests.
+    `corepack pnpm format:check`, `corepack pnpm lint`, and
+    `corepack pnpm typecheck` passed. The packed installation emitted peer
+    warnings for the Angular build tool's transitive WASM parser dependencies.
 
 - [ ] **QA-002 — Run the performance and leak audit**
   - Dependencies: `QA-001`.
