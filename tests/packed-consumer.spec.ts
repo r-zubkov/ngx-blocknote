@@ -39,6 +39,17 @@ test(
     await page.keyboard.type("!");
     await expect(editor).toHaveText("Hello BlockNote!");
     await expect(lastChange).toHaveText("Last change: update");
+    await expect(
+      page.getByText("Editor focused: true", { exact: true }),
+    ).toBeVisible();
+
+    await editor.press("Shift+ArrowLeft");
+    await expect(
+      page.getByText("Cursor block: paragraph", { exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByText("Formatting toolbar requested: true", { exact: true }),
+    ).toBeVisible();
 
     await page.getByRole("button", { name: "Switch to read-only" }).click();
     await expect(editor).toHaveAttribute("contenteditable", "false");

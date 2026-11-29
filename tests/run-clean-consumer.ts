@@ -98,11 +98,17 @@ function checkPackedBrowser(installManifest: string, angularCli: string): void {
   const styles = readme.match(
     /## Styles and fonts\r?\n[\s\S]*?\n```css\r?\n([\s\S]+?)\r?\n```/,
   )?.[1];
+  const styleTypes = readme.match(
+    /## Styles and fonts\r?\n[\s\S]*?\n```ts\r?\n([\s\S]+?)\r?\n```/,
+  )?.[1];
+  const appConfig = readme.match(
+    /## Server rendering and hydration\r?\n[\s\S]*?\n```ts\r?\n([\s\S]+?)\r?\n```/,
+  )?.[1];
   const customSchema = readme.match(
     /### Alert, mention, text style, and layout\r?\n[\s\S]*?\n```ts\r?\n([\s\S]+?)\r?\n```/,
   )?.[1];
   assert.ok(
-    quickStart && styles && customSchema,
+    quickStart && styles && styleTypes && appConfig && customSchema,
     "Expected the TypeScript and CSS examples in the packed README",
   );
 
@@ -112,6 +118,8 @@ function checkPackedBrowser(installManifest: string, angularCli: string): void {
   );
   writeFileSync(join(fixture, "packed-app", "main.ts"), quickStart);
   writeFileSync(join(fixture, "packed-app", "styles.css"), styles);
+  writeFileSync(join(fixture, "styles.d.ts"), styleTypes);
+  writeFileSync(join(fixture, "packed-app", "app.config.ts"), appConfig);
   writeFileSync(join(fixture, "packed-app", "custom-schema.ts"), customSchema);
   runNode([angularCli, "build", "packed-app"]);
   runNode([

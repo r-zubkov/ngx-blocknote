@@ -707,14 +707,28 @@ schemas.
 
 ### Stage 5 — Documentation and Release
 
-- [ ] **DOC-001 — Prepare user documentation**
+- [x] **DOC-001 — Prepare user documentation**
   - Dependencies: `QA-001`.
   - Work: document installation, ownership, inputs/outputs/signals, custom
     schemas, SSR, and version support.
   - Acceptance: every public feature has a compile-checked runnable example.
   - Verification: snippets compile in the consumer fixture; no separate docs
     test suite is created.
-  - Completion evidence: —
+  - Completion evidence: completed on 2026-11-29. The README documents
+    supported versions, installation, editor ownership, host inputs and
+    outputs, editor context, store signals, custom renderers, and SSR.
+    `corepack pnpm pack:check` compiled the quick start, CSS and its type
+    declaration, shared hydration config, and custom schema directly from
+    the installed tarball's README. All three Node smoke checks and all five
+    packed Playwright scenarios passed. The quick start exercised the three
+    editor outputs and a live formatting-toolbar store signal in Chromium,
+    Firefox, and WebKit. The Chromium custom schema hydrated its prerendered
+    mount and released its Angular views on route exit. The Firefox run used
+    `MOZ_DISABLE_CONTENT_SANDBOX=1` for the restricted local Windows runner.
+    The packed install emitted the existing transitive WASM parser peer
+    warnings from `@angular/build`. `corepack pnpm format:check`,
+    `corepack pnpm lint`, `corepack pnpm typecheck`, `corepack pnpm test`,
+    and `corepack pnpm e2e --project=chromium` passed.
 
 - [ ] **REL-001 — Publish the prerelease**
   - Dependencies: `GOV-001`, `GOV-003`, `WS-005`, `QA-001`–`QA-003`, `DOC-001`.
