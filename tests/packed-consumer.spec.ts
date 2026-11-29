@@ -23,33 +23,35 @@ async function openPackedApp(page: Page, buildDirectory: string | undefined) {
   await page.goto(origin);
 }
 
-test("the packed quick start edits, emits changes, and switches to read-only", async ({
-  page,
-}) => {
-  await openPackedApp(page, process.env["PACKED_CONSUMER_BROWSER_DIR"]);
+test(
+  "the packed quick start edits, emits changes, and switches to read-only",
+  { tag: "@basic-edit" },
+  async ({ page }) => {
+    await openPackedApp(page, process.env["PACKED_CONSUMER_BROWSER_DIR"]);
 
-  const editor = page.getByRole("textbox");
-  const lastChange = page.getByRole("status");
-  await expect(editor).toHaveAttribute("contenteditable", "true");
-  await expect(editor).toHaveText("Hello BlockNote");
-  await expect(lastChange).toHaveText("Last change: none");
+    const editor = page.getByRole("textbox");
+    const lastChange = page.getByRole("status");
+    await expect(editor).toHaveAttribute("contenteditable", "true");
+    await expect(editor).toHaveText("Hello BlockNote");
+    await expect(lastChange).toHaveText("Last change: none");
 
-  await editor.press("End");
-  await page.keyboard.type("!");
-  await expect(editor).toHaveText("Hello BlockNote!");
-  await expect(lastChange).toHaveText("Last change: update");
+    await editor.press("End");
+    await page.keyboard.type("!");
+    await expect(editor).toHaveText("Hello BlockNote!");
+    await expect(lastChange).toHaveText("Last change: update");
 
-  await page.getByRole("button", { name: "Switch to read-only" }).click();
-  await expect(editor).toHaveAttribute("contenteditable", "false");
-  await editor.press("End");
-  await expect(editor).toBeFocused();
-  await page.keyboard.type("?");
-  await expect(editor).toHaveText("Hello BlockNote!");
+    await page.getByRole("button", { name: "Switch to read-only" }).click();
+    await expect(editor).toHaveAttribute("contenteditable", "false");
+    await editor.press("End");
+    await expect(editor).toBeFocused();
+    await page.keyboard.type("?");
+    await expect(editor).toHaveText("Hello BlockNote!");
 
-  await page.getByRole("button", { name: "Enable editing" }).click();
-  await expect(editor).toHaveAttribute("contenteditable", "true");
-  await expect(editor).toHaveText("Hello BlockNote!");
-});
+    await page.getByRole("button", { name: "Enable editing" }).click();
+    await expect(editor).toHaveAttribute("contenteditable", "true");
+    await expect(editor).toHaveText("Hello BlockNote!");
+  },
+);
 
 test("the packed custom schema hydrates and releases views on route teardown", async ({
   page,

@@ -9,8 +9,12 @@ suffix for each candidate on that release line. The npm dist-tag for prereleases
 is `next`. Consumers opt in with `pnpm add ngx-blocknote@next`. The stable
 release uses the `latest` dist-tag.
 
+Install the Playwright browsers with
+`pnpm exec playwright install chromium firefox webkit`. On Linux CI, add
+`--with-deps` to install the system dependencies as well.
 Run `pnpm pack:check` to produce and inspect a temporary tarball from
-`dist/ngx-blocknote` and install it in the clean Angular fixture.
+`dist/ngx-blocknote`, install it in the clean Angular fixture, and verify
+basic editing in all three browsers and hydration in Chromium.
 
 Publishing belongs to `REL-001`. At that point, remove the development
 `private` flag, rerun the release checks, and publish the validated Angular

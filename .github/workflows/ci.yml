@@ -40,7 +40,7 @@ jobs:
           pnpm lint
           pnpm typecheck
       - if: matrix.boundary == 'baseline'
-        run: pnpm exec playwright install --with-deps chromium
+        run: pnpm exec playwright install --with-deps chromium firefox webkit
       - name: Test, build, and check the baseline consumer
         if: matrix.boundary == 'baseline'
         run: pnpm test

@@ -681,14 +681,29 @@ schemas.
     `corepack pnpm typecheck` passed. The packed install emitted the existing
     transitive WASM parser peer warnings from `@angular/build`.
 
-- [ ] **QA-003 — Verify the browser and SSR matrix**
+- [x] **QA-003 — Verify the browser and SSR matrix**
   - Dependencies: `QA-001`, `CORE-007`.
   - Work: run the main suite in Chromium; run one basic-edit smoke in Firefox and
     WebKit; run the SSR/hydration smoke.
   - Acceptance: critical flows pass or have a documented upstream limitation or
     workaround.
   - Verification: minimal release Playwright matrix.
-  - Completion evidence: —
+  - Completion evidence: completed on 2026-11-29. `corepack pnpm e2e
+    --project=chromium` passed all nine workspace scenarios, including hydration.
+    `corepack pnpm pack:check` built and installed the production tarball,
+    compiled the consumer fixtures, and passed all three Node smoke checks and
+    all five packed Playwright scenarios. The quick start verified editing,
+    change events, and read-only mode in Chromium, Firefox, and WebKit. The
+    Chromium custom-schema scenario verified server mount reuse during
+    hydration and view cleanup on route exit. Firefox initially failed to
+    launch a tab process in the restricted Windows runner and reproduced the
+    failure with an empty page. The successful local packed run used
+    `MOZ_DISABLE_CONTENT_SANDBOX=1` for that invocation only. The baseline CI
+    workflow installs all three browsers and runs the matrix with default
+    Firefox settings. `actionlint` validated the workflow locally.
+    `corepack pnpm format:check`, `corepack pnpm lint`, `corepack pnpm typecheck`,
+    and `corepack pnpm test` passed. The packed install emitted existing
+    transitive WASM parser peer warnings from `@angular/build`.
 
 ### Stage 5 — Documentation and Release
 

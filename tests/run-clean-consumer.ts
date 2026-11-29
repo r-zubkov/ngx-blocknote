@@ -135,7 +135,6 @@ function checkPackedBrowser(installManifest: string, angularCli: string): void {
       "test",
       "--config",
       "tests/packed-consumer.playwright.config.ts",
-      "--project=chromium",
     ],
     {
       stdio: "inherit",
