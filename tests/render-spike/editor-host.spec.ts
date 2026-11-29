@@ -112,7 +112,7 @@ test("unmounts the caller-owned editor and mounts it again in a fresh host", asy
   await expect(lifecycle).toHaveAttribute("data-unmounts", "2");
 });
 
-test("renders every default block and preserves the document on remount", async ({
+test("renders every default block and preserves a table edit on remount", async ({
   page,
 }) => {
   await page.goto("/?editor-host&default-blocks");
@@ -137,17 +137,33 @@ test("renders every default block and preserves the document on remount", async 
     await expect(
       editor.getByRole("heading", { name: "Mixed document" }),
     ).toBeVisible();
-    await expect(editor.getByRole("cell", { name: "Right" })).toBeVisible();
   };
 
   await expectRenderedBlocks();
+  const cell = editor.getByRole("cell", { name: "Right", exact: true });
+  const editedCell = editor.getByRole("cell", { name: "Right!", exact: true });
+  await cell.click();
+  await page.keyboard.press("End");
+  await page.keyboard.type("!");
+  await expect(editedCell).toBeVisible();
+  await expect(page.getByTestId("last-change")).toHaveText("update:table");
+
+  const edited = await document.innerText();
+  const editedBlocks = JSON.parse(edited) as Block[];
+  expect(edited).not.toEqual(original);
+  expect(editedBlocks.map(({ type }) => type)).toEqual(types);
+  expect(editedBlocks.filter(({ type }) => type !== "table")).toEqual(
+    originalBlocks.filter(({ type }) => type !== "table"),
+  );
+
   await page.getByRole("button", { name: "Remove host" }).click();
   await expect(host).toHaveCount(0);
-  await expect(document).toHaveText(original);
+  await expect(document).toHaveText(edited);
 
   await page.getByRole("button", { name: "Restore host" }).click();
   await expectRenderedBlocks();
-  await expect(document).toHaveText(original);
+  await expect(editedCell).toBeVisible();
+  await expect(document).toHaveText(edited);
 });
 
 test("swaps editors and updates editable state without remounting", async ({

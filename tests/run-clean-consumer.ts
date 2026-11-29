@@ -37,6 +37,15 @@ function runNode(args: string[]): void {
   execFileSync(process.execPath, args, { cwd: fixture, stdio: "inherit" });
 }
 
+function installedVersion(name: string, from: string): string {
+  const manifestPath = join(from, "node_modules", name, "package.json");
+  const { version } = JSON.parse(readFileSync(manifestPath, "utf8")) as {
+    version?: string;
+  };
+  assert.ok(version, `Could not read the installed version of ${name}`);
+  return version;
+}
+
 function packLibrary(pnpmCli: string): void {
   const { files } = JSON.parse(
     execFileSync(
@@ -159,6 +168,7 @@ try {
   cpSync("tests/clean-consumer", fixture, { recursive: true });
   const manifestPath = join(fixture, "package.json");
   const require = createRequire(manifestPath);
+  const packedVersions = new Map<string, string>();
 
   if (boundary) {
     const manifest = JSON.parse(readFileSync(manifestPath, "utf8")) as {
@@ -178,21 +188,44 @@ try {
       manifest.dependencies["rxjs"] = "7.4.0";
     } else {
       packLibrary(pnpmCli);
+      for (const name of [
+        ...Object.keys(manifest.dependencies).filter(
+          (name) => name !== "ngx-blocknote",
+        ),
+        "@angular/router",
+        "@angular/ssr",
+      ]) {
+        // Router is only installed in the consumer, and shares Angular core's version.
+        const workspaceName =
+          name === "@angular/router" ? "@angular/core" : name;
+        const version = installedVersion(workspaceName, process.cwd());
+        manifest.dependencies[name] = version;
+        packedVersions.set(name, version);
+      }
+      for (const name of [
+        ...Object.keys(manifest.devDependencies),
+        "@angular/build",
+        "@angular/cli",
+        "@angular/compiler-cli",
+      ]) {
+        const version = installedVersion(name, process.cwd());
+        manifest.devDependencies[name] = version;
+        packedVersions.set(name, version);
+      }
       manifest.dependencies["ngx-blocknote"] = "file:./ngx-blocknote.tgz";
-      const angularVersion = manifest.dependencies["@angular/core"];
-      assert.ok(angularVersion, "Expected an Angular version in the fixture");
-      for (const name of ["router", "ssr"]) {
-        manifest.dependencies[`@angular/${name}`] = angularVersion;
-      }
-      for (const name of ["build", "cli", "compiler-cli"]) {
-        manifest.devDependencies[`@angular/${name}`] = angularVersion;
-      }
     }
     writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
   }
 
   runNode([pnpmCli, "install", "--no-frozen-lockfile", "--ignore-scripts"]);
   if (boundary === "--packed") {
+    for (const [name, version] of packedVersions) {
+      assert.equal(
+        installedVersion(name, fixture),
+        version,
+        `Packed consumer must use the workspace version of ${name}`,
+      );
+    }
     const manifestText = readFileSync(
       require.resolve("ngx-blocknote/package.json"),
       "utf8",

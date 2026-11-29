@@ -723,6 +723,36 @@ schemas.
     and `corepack pnpm typecheck` passed. `corepack pnpm test` built the library
     and passed five browser tests and three clean-consumer Node smoke checks.
 
+- [x] **QA-005 — Verify regression coverage on dependency updates**
+  - Dependencies: `QA-004`, `WS-005`.
+  - Acceptance: a table-cell edit emits a table update and survives remount
+    with the other blocks intact. Pull request CI runs the Chromium suite and
+    a packed clean consumer on the installed workspace dependency versions.
+  - Verification: Chromium e2e, packed consumer, root quality checks, and
+    workflow validation.
+  - Completion evidence: completed on 2026-11-30. `corepack pnpm e2e
+    --project=chromium` passed all ten scenarios, including the table edit,
+    `contentChange` payload, and preservation of the full edited document
+    through remount. Pull request CI uses a frozen workspace install. The
+    packed consumer pins and verifies the versions from that install.
+    `corepack pnpm pack:check` verified Angular `22.3.0` and BlockNote `0.57.0`
+    in the clean consumer and passed all three Node smoke checks and all five
+    Playwright scenarios. Local Firefox used `MOZ_DISABLE_CONTENT_SANDBOX=1`.
+    `corepack pnpm test` passed five browser tests and three Node smoke checks.
+    `corepack pnpm format:check`, `corepack pnpm lint`, `corepack pnpm typecheck`,
+    and `actionlint .github/workflows/ci.yml` passed locally.
+
+- [x] **QA-006 — Remove the redundant browser harness smoke**
+  - Dependencies: `QA-001`.
+  - Acceptance: adapter tests still run in a real Chromium DOM and the
+    Chromium integration suite passes after removing the generic DOM smoke.
+  - Verification: `pnpm test` and `pnpm e2e --project=chromium`.
+  - Completion evidence: completed on 2026-11-30. `corepack pnpm test`
+    ran four adapter tests in headless Chromium, built the library, and
+    passed three clean-consumer Node smoke checks. The synchronous renderer
+    test still exercises creation, updates, and teardown in the real browser
+    DOM. `corepack pnpm e2e --project=chromium` passed all ten scenarios.
+
 ### Stage 5 — Documentation and Release
 
 - [x] **DOC-001 — Prepare user documentation**

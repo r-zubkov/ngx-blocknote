@@ -218,13 +218,22 @@ class EditorHostFixture {
       {{ mounted() ? "Remove host" : "Restore host" }}
     </button>
     @if (mounted()) {
-      <ngx-blocknote [editor]="editor" />
+      <ngx-blocknote
+        [editor]="editor"
+        (contentChange)="lastChange.set($event.getChanges()[0])"
+      />
     }
     <output data-testid="document" hidden>{{ documentJson }}</output>
+    <output data-testid="last-change">
+      {{ lastChange()?.type }}:{{ lastChange()?.block?.type }}
+    </output>
   `,
 })
 class DefaultBlocksFixture {
   protected readonly mounted = signal(true);
+  protected readonly lastChange = signal<
+    { type: string; block: { type: string } } | undefined
+  >(undefined);
   protected readonly editor = BlockNoteEditor.create({
     initialContent: [
       { type: "heading", content: "Mixed document" },
