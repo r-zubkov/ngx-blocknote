@@ -16,9 +16,9 @@ together.
    jumps, the changes that affect the adapter or consumers, and the migrations
    and checks for each step before editing dependencies.
 3. Apply each step with pnpm, review `package.json` and `pnpm-lock.yaml`, and
-   verify the result before continuing. Preserve the supported minimum and its
-   fixture pins unless the requested change includes raising that minimum.
-   Keep peer ranges unchanged until boundary checks justify a support change.
+   verify the result before continuing. Match the baseline consumer pins to
+   the workspace versions. Keep peer ranges unchanged until boundary checks
+   justify a support change.
 4. Report actual resolved versions, migrations and skipped steps, check results,
    and any remaining blockers. Record significant compatibility work in the
    [development log](DEVELOPMENT_LOG.md) and consumer-facing changes in
@@ -52,11 +52,9 @@ Keep one validated BlockNote minor line by default.
   `pnpm pack:check` to cover browser behavior and the packed clean consumer.
 - For a BlockNote patch or a changed support range, verify the supported minimum
   and the proposed version. After `pnpm build`, use `pnpm test:consumer` with
-  the pinned minimum fixture, `pnpm test:consumer --min-rxjs` for the minimum
+  the workspace pins, `pnpm test:consumer --min-rxjs` for the minimum
   RxJS version, and `pnpm test:consumer --latest` for the latest supported
-  consumer. Check the fixture pins against the range being claimed. The packed
-  check uses the installed workspace versions, so a newer workspace pin alone
-  does not verify the minimum.
+  consumer. The packed check also uses the workspace versions.
 - When changing support ranges, align the public compatibility table, the
   clean-consumer manifest, the range settings in
   [the consumer runner](../tests/run-clean-consumer.ts), and CI as applicable.

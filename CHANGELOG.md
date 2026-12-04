@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Sets the minimum Angular version to 22.0.0.
+
 ## 0.1.0 (2026-12-04)
 
 - First stable release of the zoneless Angular 22 adapter. Mount a caller-owned

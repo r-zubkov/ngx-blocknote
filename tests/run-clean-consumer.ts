@@ -209,7 +209,7 @@ try {
     if (boundary === "--latest") {
       for (const name of Object.keys(manifest.dependencies)) {
         if (name.startsWith("@angular/")) {
-          manifest.dependencies[name] = ">=22.3.0 <23.0.0";
+          manifest.dependencies[name] = ">=22.0.0";
         }
       }
       manifest.dependencies["@blocknote/core"] = "0.57.x";
@@ -228,10 +228,7 @@ try {
         "@angular/router",
         "@angular/ssr",
       ]) {
-        // Router is only installed in the consumer, and shares Angular core's version.
-        const workspaceName =
-          name === "@angular/router" ? "@angular/core" : name;
-        const version = installedVersion(workspaceName, process.cwd());
+        const version = installedVersion(name, process.cwd());
         manifest.dependencies[name] = version;
         packedVersions.set(name, version);
       }

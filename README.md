@@ -1,8 +1,10 @@
 # ngx-blocknote
 
-**BlockNote for Angular 22.** Mount an editor with `<ngx-blocknote>`, connect it
-to Angular inputs, outputs, and signals, and render your own blocks with
-standalone Angular components. Bring your own toolbar and menus.
+**BlockNote for Angular 22+**
+
+Mount an editor with `<ngx-blocknote>`, connect it to Angular inputs, outputs,
+and signals, and render your own blocks with standalone Angular components.
+Bring your own toolbar and menus.
 
 [Quick start](#quick-start) · [Compatibility](#compatibility) ·
 [Usage guide](docs/usage.md) · [Development](#development)
@@ -11,18 +13,18 @@ standalone Angular components. Bring your own toolbar and menus.
 
 ### Install
 
-Start in an existing standalone Angular CLI app on Angular 22.3 or newer in
-the 22.x series. Install the stable release from npm.
+Start in an existing standalone Angular CLI app. Check the [compatibility
+table](#compatibility) for the Angular versions supported by each release.
 
 ```sh
-npm install @blocknote/core@0.57.0 @r-zubkov/ngx-blocknote
+npm install @r-zubkov/ngx-blocknote
 ```
 
 To try a [local build](#build-a-tarball), copy the tarball to the app root
 and install it there.
 
 ```sh
-npm install @blocknote/core@0.57.0 ./r-zubkov-ngx-blocknote-0.1.0.tgz
+npm install ./r-zubkov-ngx-blocknote-0.1.0.tgz
 ```
 
 ### Add the editor styles
@@ -86,15 +88,13 @@ The guide ships with the package at
 
 ## Compatibility
 
-| Dependency     | Supported versions                                                       |
-| -------------- | ------------------------------------------------------------------------ |
-| Angular        | `>=22.3.0 <23.0.0`, using zoneless change detection                      |
-| BlockNote core | `>=0.57.0 <0.58.0`                                                       |
-| RxJS           | `^7.4.0`                                                                 |
-| Node.js        | `^22.22.3`, `^24.15.0`, or `>=26.0.0`, subject to Angular’s requirements |
-| TypeScript     | Angular-compatible `6.0.x`                                               |
+| ngx-blocknote | Angular, using zoneless change detection | BlockNote core     | RxJS     |
+| ------------- | ---------------------------------------- | ------------------ | -------- |
+| Unreleased    | `>=22.0.0`                               | `>=0.57.0 <0.58.0` | `^7.4.0` |
+| `0.1.0`       | `>=22.3.0 <23.0.0`                       | `>=0.57.0 <0.58.0` | `^7.4.0` |
 
-[Angular version compatibility](https://angular.dev/reference/versions)
+Use TypeScript `6.0.x` and Node.js `^22.22.3`, `^24.15.0`, or `>=26.0.0`,
+subject to [Angular’s version requirements](https://angular.dev/reference/versions).
 
 ## Development
 

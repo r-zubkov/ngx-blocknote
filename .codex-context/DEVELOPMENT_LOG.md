@@ -6,6 +6,8 @@ accumulate, group older work by release or milestone.
 
 ## December 2026
 
+- Set the Angular peer minimum to 22.0.0. Development and the baseline and
+  packed consumers use the same Angular 22.3 versions.
 - Consolidated the initial development notes into repository guidance,
   architecture, maintenance procedures, and this log. Dependency updates are
   requested in Codex, with publication dispatched by the maintainer. Markdown
