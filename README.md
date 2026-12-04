@@ -12,8 +12,7 @@ standalone Angular components. Bring your own toolbar and menus.
 ### Install
 
 Start in an existing standalone Angular CLI app on Angular 22.3 or newer in
-the 22.x series. When the npm prerelease is available, install it from the
-`next` channel.
+the 22.x series. Install the prerelease from the `next` channel.
 
 ```sh
 npm install @blocknote/core@0.57.0 @r-zubkov/ngx-blocknote@next
@@ -23,7 +22,7 @@ To try a [local build](#build-a-tarball), copy the tarball to the app root
 and install it there.
 
 ```sh
-npm install @blocknote/core@0.57.0 ./r-zubkov-ngx-blocknote-0.1.0-next.0.tgz
+npm install @blocknote/core@0.57.0 ./r-zubkov-ngx-blocknote-0.1.0-next.1.tgz
 ```
 
 ### Add the editor styles

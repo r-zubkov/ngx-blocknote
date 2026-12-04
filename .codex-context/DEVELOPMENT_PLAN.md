@@ -846,6 +846,12 @@ schemas.
     `corepack pnpm test:consumer --registry` each passed three Node checks
     and six browser checks. The Trusted Publisher connection and a live OIDC
     publish are pending.
+    The maintainer then reported saving the Trusted Publisher connection.
+    The `0.1.0-next.1` candidate has a dated changelog heading. On 2026-12-04
+    `corepack pnpm format:check` and `corepack pnpm pack:check` passed, with
+    three Node checks and six browser checks. The npm publish dry run accepted
+    the archive on `next` with public access. Live OIDC publication and a
+    clean install from the registry are pending.
 
 - [ ] **MAINT-001 — Configure the update mechanism**
   - Dependencies: `REL-001`, `WS-004`.
