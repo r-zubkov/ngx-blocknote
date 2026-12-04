@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.5 (2026-12-05)
+
+- Verifies that Angular views are released after repeated removal of custom
+  text styles and editor unmounts.
+- Fixes an invalid TypeScript project reference in the repository.
+- Publishes the verified npm tarball to GitHub Packages and creates the GitHub
+  release from the changelog.
+
 ## 0.1.4 (2026-12-04)
 
 - Adds `block-based` to the npm keywords.
