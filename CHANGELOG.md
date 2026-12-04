@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.4 (2026-12-04)
+
+- Adds `block-based` to the npm keywords.
+
 ## 0.1.3 (2026-12-04)
 
 - Removes the adapter's RxJS peer dependency. Angular defines the RxJS
