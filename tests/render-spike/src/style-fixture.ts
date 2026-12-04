@@ -1,4 +1,5 @@
 import {
+  ApplicationRef,
   ChangeDetectionStrategy,
   Component,
   Directive,
@@ -116,11 +117,13 @@ function createEditor(environmentInjector: EnvironmentInjector) {
     <button type="button" (click)="mounted.update(toggle)">Toggle host</button>
     <output data-testid="live-style-views">{{ views.live() }}</output>
     <output data-testid="external-style-views">{{ views.external() }}</output>
+    <output data-testid="attached-views">{{ applicationRef.viewCount }}</output>
     <output data-testid="style-export">{{ exported() }}</output>
   `,
 })
 class StyleFixture {
   protected readonly editor = createEditor(inject(EnvironmentInjector));
+  protected readonly applicationRef = inject(ApplicationRef);
   protected readonly views = inject(StyleViews);
   protected readonly exported = signal("");
   protected readonly mounted = signal(true);

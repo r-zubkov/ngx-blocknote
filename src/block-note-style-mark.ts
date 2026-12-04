@@ -22,8 +22,9 @@ export function createStyleMark<Config extends StyleConfig>(
   renderSnapshot: StyleRender<Config>,
   renderExternal: StyleRender<Config>,
 ): StyleSpec<Config> {
-  // BlockNote 0.57.0 configures each mark with its owning editor and stores
-  // the string payload in stringValue. Its stock mark view drops destroy.
+  // The public style renderer receives only the style value and its return
+  // type omits cleanup. BlockNote 0.57.0 supplies the owning editor in mark
+  // options and stores the style value in stringValue.
   const base = createStyleSpec(config, {
     parse,
     render() {
