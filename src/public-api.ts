@@ -1,4 +1,9 @@
 // This is the package root entry point. Export only supported adapter APIs here.
+export { BlockNoteEditor as NgxBlockNoteEditor } from "@blocknote/core";
+export type {
+  BlockNoteEditorOptions as NgxBlockNoteEditorOptions,
+  PartialBlock,
+} from "@blocknote/core";
 export { createAngularBlockSpec } from "./create-angular-block-spec";
 export type {
   AngularBlockContext,
