@@ -782,8 +782,7 @@ schemas.
     `corepack pnpm lint`, `corepack pnpm typecheck`, `corepack pnpm test`,
     and `corepack pnpm e2e --project=chromium` passed.
 
-- [ ] **REL-001 — Publish the prerelease**
-  - Status: IN PROGRESS — 2026-11-30
+- [x] **REL-001 — Publish the prerelease**
   - Dependencies: `GOV-001`, `GOV-003`, `WS-005`, `QA-001`–`QA-003`, `DOC-001`.
   - Acceptance: npm metadata, provenance/access, README, LICENSE, NOTICE, and
     changelog are correct; the registry artifact works in a clean consumer.
@@ -802,7 +801,7 @@ schemas.
     checks and six Playwright checks passed, including typing into the minimal
     editor. Format, lint, type, and Markdown checks also passed.
     `npm publish --dry-run` accepted the tarball with public access and tag
-    `next`. Publication and registry verification are pending. The public
+    `next`. Publication and registry verification were pending. The public
     registry lookup returned `E404`, `npm whoami` returned `ENEEDAUTH`, and
     the unauthenticated GitHub API returned `404` for the configured source
     repository. The workflow still needs to reach the remote and run with
@@ -845,13 +844,22 @@ schemas.
     `corepack pnpm typecheck` passed. `corepack pnpm pack:check` and
     `corepack pnpm test:consumer --registry` each passed three Node checks
     and six browser checks. The Trusted Publisher connection and a live OIDC
-    publish are pending.
+    publish were pending.
     The maintainer then reported saving the Trusted Publisher connection.
     The `0.1.0-next.1` candidate has a dated changelog heading. On 2026-12-04
     `corepack pnpm format:check` and `corepack pnpm pack:check` passed, with
     three Node checks and six browser checks. The npm publish dry run accepted
-    the archive on `next` with public access. Live OIDC publication and a
-    clean install from the registry are pending.
+    the archive on `next` with public access.
+    Completed on 2026-12-04. GitHub Actions run `47333251683` published
+    `@r-zubkov/ngx-blocknote@0.1.0-next.1` with Trusted Publishing and passed
+    the registry consumer check. The `next` tag resolved to `0.1.0-next.1`.
+    The registry tarball checksum matched its metadata. The archive contained
+    the README, LICENSE, NOTICE, and the dated `0.1.0-next.1` changelog. SLSA
+    provenance identified `.github/workflows/release.yml` on `main` and commit
+    `42de8c53b31bcef417172381f5d8104fae9389f4`. An independent local
+    `corepack pnpm test:consumer --registry` run passed three Node checks and
+    six browser checks across Chromium, Firefox, and WebKit. The local Firefox
+    run used `MOZ_DISABLE_CONTENT_SANDBOX=1`.
 
 - [ ] **MAINT-001 — Configure the update mechanism**
   - Dependencies: `REL-001`, `WS-004`.
