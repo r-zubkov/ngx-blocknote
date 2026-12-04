@@ -6,6 +6,7 @@
     "angular",
     "blocknote",
     "angular-editor",
+    "block-based",
     "block-editor",
     "rich-text-editor"
   ],
