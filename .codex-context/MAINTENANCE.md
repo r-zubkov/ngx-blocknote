@@ -55,11 +55,11 @@ Keep one validated BlockNote minor line by default.
   the workspace pins, `pnpm test:consumer --min-rxjs` for the minimum
   RxJS version, and `pnpm test:consumer --latest` for the latest supported
   consumer. The packed check also uses the workspace versions.
-- When changing support ranges, align the public compatibility table, the
-  clean-consumer manifest, the range settings in
-  [the consumer runner](../tests/run-clean-consumer.ts), and CI as applicable.
-  Keep the existing range if the candidate fails and record the compatibility
-  issue.
+- When changing support ranges, align `package.json`, the
+  [README compatibility table](../README.md#compatibility), the clean-consumer
+  manifest, the range settings in [the consumer runner](../tests/run-clean-consumer.ts),
+  and CI as applicable. Follow the [public documentation rules](../AGENTS.md#public-documentation).
+  Keep the existing range if the candidate fails and record the compatibility issue.
 
 ## Prepare an npm release
 
@@ -76,7 +76,8 @@ its selected npm tag. The other tag keeps its previous version.
    published version and select or validate an unused candidate version.
 2. Set the version in [package.json](../package.json). Update
    [CHANGELOG.md](../CHANGELOG.md) with a matching dated heading and release
-   notes. Update version-specific installation examples when applicable.
+   notes. Update the version in the README compatibility table and local
+   tarball install example. Keep the npm registry install command versionless.
 3. Run the relevant quality checks and `pnpm pack:check`. The latter builds and
    inspects the tarball, compiles the consumer examples, and exercises the
    package in Chromium, Firefox, and WebKit. Install browsers if needed with
@@ -88,7 +89,8 @@ its selected npm tag. The other tag keeps its previous version.
 ### First stable release
 
 Review prerelease feedback, resolve release blockers, and review the public API.
-Confirm the supported ranges and covered capabilities are documented publicly.
+Confirm the supported ranges in `package.json` and the covered capabilities in
+the public usage guide.
 Include migration and support or deprecation notes as applicable. Record the
 verified stable release in the development log after publication and the registry
 consumer check complete.

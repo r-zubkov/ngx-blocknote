@@ -22,6 +22,15 @@
 - Export supported symbols through `src/public-api.ts`. Preserve ESM and partial
   Angular compilation. Use package-root imports in consumer examples and tests.
 
+## Public documentation
+
+- Keep one row for the current package version in the README compatibility
+  table. Show Angular as 22+ with zoneless change detection alongside the
+  BlockNote and RxJS ranges from `package.json`. Record release-specific support
+  changes in `CHANGELOG.md`.
+- Keep `npm install @r-zubkov/ngx-blocknote` as the quick-start install command
+  and preserve the link to the optional local build instructions.
+
 ## Repository map
 
 - [Architecture](.codex-context/ARCHITECTURE.md) covers the editor host,

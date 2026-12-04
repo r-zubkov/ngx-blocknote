@@ -13,18 +13,18 @@ Bring your own toolbar and menus.
 
 ### Install
 
-Start in an existing standalone Angular CLI app. Check the [compatibility
-table](#compatibility) for the Angular versions supported by each release.
+Start in an existing standalone Angular CLI app.
+Check the [compatibility table](#compatibility) for supported versions.
 
 ```sh
 npm install @r-zubkov/ngx-blocknote
 ```
 
-To try a [local build](#build-a-tarball), copy the tarball to the app root
-and install it there.
+To try a [local build](#build-a-tarball), copy the tarball to your Angular app’s
+root directory and run the following command there.
 
 ```sh
-npm install ./r-zubkov-ngx-blocknote-0.1.1.tgz
+npm install ./r-zubkov-ngx-blocknote-0.1.2.tgz
 ```
 
 ### Add the editor styles
@@ -78,8 +78,11 @@ paragraph that says **Hello BlockNote**. Click the paragraph and type to try it.
 
 - [Editor API and signals](docs/usage.md#editor-api) explains ownership, read-only mode,
   events, and extension stores.
-- [Custom renderers](docs/usage.md#custom-renderers) walks through a schema with
-  an alert block, a mention, a text style, and a layout.
+- [Save and load a document](docs/usage.md#save-and-load-a-document) shows how
+  to persist the editor’s JSON and restore it on reload.
+- [Custom renderers](docs/usage.md#custom-renderers) covers blocks, inline
+  content, text styles, and frames. Start with the
+  [single-block example](docs/usage.md#custom-blocks).
 - [Server rendering and hydration](docs/usage.md#server-rendering-and-hydration)
   shows how to use the editor on an Angular SSR route.
 
@@ -90,15 +93,14 @@ The guide ships with the package at
 
 | ngx-blocknote | Angular, using zoneless change detection | BlockNote core     | RxJS     |
 | ------------- | ---------------------------------------- | ------------------ | -------- |
-| `0.1.1`       | `>=22.0.0`                               | `>=0.57.0 <0.58.0` | `^7.4.0` |
-| `0.1.0`       | `>=22.3.0 <23.0.0`                       | `>=0.57.0 <0.58.0` | `^7.4.0` |
+| `0.1.2`       | 22+                                      | `>=0.57.0 <0.58.0` | `^7.4.0` |
 
-Use TypeScript `6.0.x` and Node.js `^22.22.3`, `^24.15.0`, or `>=26.0.0`,
-subject to [Angular’s version requirements](https://angular.dev/reference/versions).
+See [Angular’s compatibility guide](https://angular.dev/reference/versions) for
+Node.js and TypeScript requirements.
 
 ## Development
 
-Use the Node.js range above and the pnpm version specified in `package.json`.
+Use the Node.js and pnpm versions specified in [package.json](package.json).
 
 ```sh
 pnpm install --frozen-lockfile
@@ -123,9 +125,13 @@ pnpm build
 npm pack ./dist/ngx-blocknote
 ```
 
-The build outputs an ESM Angular package with partial compilation. Use the
-resulting `r-zubkov-ngx-blocknote-<version>.tgz` in the
-[local install command](#install).
+`pnpm build` builds the package in `dist/ngx-blocknote`. `npm pack` creates the
+`r-zubkov-ngx-blocknote-<version>.tgz` file in the repository root. Use it with
+the [local install command](#install).
+
+## Support
+
+Report bugs or request features in [GitHub Issues](https://github.com/r-zubkov/ngx-blocknote/issues).
 
 ## License
 

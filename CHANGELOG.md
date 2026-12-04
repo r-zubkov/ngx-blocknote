@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.2 (2026-12-04)
+
+- Supports Angular 22+ with zoneless change detection.
+- Clarifies the quick start, compatibility requirements, and local tarball
+  installation in the README.
+- Adds usage examples for saving and restoring a document and rendering a single
+  custom block. Adds dedicated sections for each renderer type.
+
 ## 0.1.1 (2026-12-04)
 
 - Lowers the minimum Angular version to 22.0.0 and removes the upper bound
