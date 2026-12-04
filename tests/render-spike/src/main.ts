@@ -21,7 +21,7 @@ import {
 import {
   createAngularBlockSpec,
   type AngularBlockContext,
-} from "ngx-blocknote";
+} from "@r-zubkov/ngx-blocknote";
 import {
   BlockNoteEditor,
   BlockNoteSchema,

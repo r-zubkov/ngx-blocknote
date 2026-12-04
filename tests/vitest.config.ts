@@ -5,7 +5,7 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   resolve: {
     alias: {
-      "ngx-blocknote": fileURLToPath(
+      "@r-zubkov/ngx-blocknote": fileURLToPath(
         new URL("../src/public-api.ts", import.meta.url),
       ),
     },

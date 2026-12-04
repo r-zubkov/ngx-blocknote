@@ -8,5 +8,5 @@
   "angularCompilerOptions": {
     "strictTemplates": true
   },
-  "files": ["main.ts", "../styles.d.ts"]
+  "files": ["main.ts", "quick-start.ts", "../styles.d.ts"]
 }

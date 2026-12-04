@@ -6,7 +6,7 @@
     "lib": ["ES2022", "DOM", "ESNext.Disposable"],
     "types": [],
     "paths": {
-      "ngx-blocknote": ["../../src/public-api.ts"]
+      "@r-zubkov/ngx-blocknote": ["../../src/public-api.ts"]
     }
   },
   "files": ["src/main.ts", "src/main.server.ts"],

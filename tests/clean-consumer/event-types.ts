@@ -18,7 +18,7 @@ import {
   createAngularInlineContentSpec,
   createAngularStyleSpec,
   injectBlockNoteEditor,
-} from "ngx-blocknote";
+} from "@r-zubkov/ngx-blocknote";
 import type {
   AngularBlockContext,
   AngularInlineContentContext,
@@ -27,7 +27,7 @@ import type {
   NgxBlockNoteComponent,
   NgxBlockNoteFocusChangeEvent,
   NgxBlockNoteSelectionChangeEvent,
-} from "ngx-blocknote";
+} from "@r-zubkov/ngx-blocknote";
 
 type Equal<A, B> =
   (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2

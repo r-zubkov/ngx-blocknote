@@ -1,0 +1,51 @@
+name: Publish prerelease
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm-prerelease
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24.20.0"
+          package-manager-cache: false
+          registry-url: https://registry.npmjs.org
+      - uses: pnpm/action-setup@v4
+      - name: Verify prerelease metadata
+        run: |
+          node --input-type=module <<'JS'
+          import assert from "node:assert/strict";
+          import { readFileSync } from "node:fs";
+          const manifest = JSON.parse(readFileSync("package.json", "utf8"));
+          assert.equal(manifest.name, "@r-zubkov/ngx-blocknote");
+          assert.match(manifest.version, /^\d+\.\d+\.\d+-next\.\d+$/);
+          assert.equal(manifest.publishConfig?.tag, "next");
+          assert.equal(manifest.publishConfig?.access, "public");
+          assert.ok(!manifest.private);
+          JS
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium firefox webkit
+      - name: Verify and save the package
+        run: PACK_CHECK_TARBALL="$RUNNER_TEMP/ngx-blocknote.tgz" pnpm pack:check
+      - name: Publish to npm
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish "$RUNNER_TEMP/ngx-blocknote.tgz" --tag next --access public --provenance
+      - name: Verify the registry package
+        run: pnpm test:consumer --registry

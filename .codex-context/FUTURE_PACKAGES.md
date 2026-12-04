@@ -22,5 +22,5 @@ If a future UI package is activated, first decide:
 5. Its own tasks, CI, accessibility requirements, versioning, and release gates.
 
 The only architectural expectation is that a future UI package consumes the
-published `ngx-blocknote` public API and never introduces its UI-library
+published `@r-zubkov/ngx-blocknote` public API and never introduces its UI-library
 dependencies into the base adapter.

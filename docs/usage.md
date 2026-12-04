@@ -1,0 +1,323 @@
+# Using ngx-blocknote
+
+Start with the [quick start](../README.md#quick-start) for a runnable editor
+and setup instructions.
+
+## Editor API
+
+Your component creates and owns the editor. The host mounts it and connects its
+events to Angular. When the editor changes or the host is removed, Angular
+removes the host’s listeners and unmounts the editor. You can reuse the same
+instance later.
+
+| Binding             | What it does                                                                                          |
+| ------------------- | ----------------------------------------------------------------------------------------------------- |
+| `[editor]`          | Supplies the required `BlockNoteEditor` instance. Set `initialContent` when you create that instance. |
+| `[editable]`        | Toggles editing. Omitting it or passing `undefined` leaves the editor’s current setting in effect.    |
+| `(contentChange)`   | Emits `NgxBlockNoteChangeEvent` with the editor and `getChanges()` for the transaction.               |
+| `(selectionChange)` | Emits `NgxBlockNoteSelectionChangeEvent` with the editor.                                             |
+| `(focusChange)`     | Emits `NgxBlockNoteFocusChangeEvent` with the editor, `focused`, and the DOM event.                   |
+
+Read the document through `editor.document` and update it with BlockNote’s
+editor methods. All three event types preserve your block, inline content, and
+style schema types. Use `.ngx-blocknote` to style the Angular host and
+`.ngx-blocknote-mount` to target the editor’s mount element.
+[BlockNote editor reference](https://www.blocknotejs.org/docs/reference/editor/overview)
+
+### Editor context and signals
+
+- Call `injectBlockNoteEditor()` from an Angular injection context within the
+  editor host. Its read-only signal follows the nearest host’s `[editor]` input.
+  Read it from a template or from `ngOnInit` onward. For a custom schema, supply
+  the block, inline content, and style schema types.
+- Use `toBlockNoteSignal(store, { selector, equal, injector })` to read an
+  extension store as a signal. It reads the initial value synchronously and
+  uses `Object.is` by default. Pass an `injector` to set the cleanup scope
+  explicitly or to call the helper outside an injection context. If you swap
+  editors, scope each store subscription to a component instance for that editor.
+
+### Example with events and a store signal
+
+This version of `main.ts` displays the last content change, cursor block type,
+focus state, and the formatting toolbar extension’s visibility.
+
+```ts
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  Injector,
+  signal,
+  type OnInit,
+  type Signal,
+} from "@angular/core";
+import { bootstrapApplication } from "@angular/platform-browser";
+import { BlockNoteEditor } from "@blocknote/core";
+import { FormattingToolbarExtension } from "@blocknote/core/extensions";
+import {
+  injectBlockNoteEditor,
+  NgxBlockNoteComponent,
+  toBlockNoteSignal,
+} from "@r-zubkov/ngx-blocknote";
+
+@Component({
+  selector: "editor-selection-status",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<p>Formatting toolbar requested: {{ toolbarVisible?.() ?? false }}</p>`,
+})
+class EditorSelectionStatus implements OnInit {
+  private readonly editor = injectBlockNoteEditor();
+  private readonly injector = inject(Injector);
+  protected toolbarVisible?: Signal<boolean>;
+
+  ngOnInit(): void {
+    const toolbar = this.editor().getExtension(FormattingToolbarExtension);
+    if (toolbar) {
+      this.toolbarVisible = toBlockNoteSignal(toolbar.store, {
+        injector: this.injector,
+        selector: (visible) => visible,
+      });
+    }
+  }
+}
+
+@Component({
+  selector: "app-root",
+  imports: [EditorSelectionStatus, NgxBlockNoteComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <button type="button" (click)="editable.set(!editable())">
+      {{ editable() ? "Switch to read-only" : "Enable editing" }}
+    </button>
+    <ngx-blocknote
+      [editor]="editor"
+      [editable]="editable()"
+      (contentChange)="lastChange.set($event.getChanges()[0]?.type ?? 'none')"
+      (selectionChange)="cursorBlock.set($event.editor.getTextCursorPosition().block.type)"
+      (focusChange)="focused.set($event.focused)"
+    >
+      <editor-selection-status />
+    </ngx-blocknote>
+    <output>Last change: {{ lastChange() }}</output>
+    <p>Cursor block: {{ cursorBlock() }}</p>
+    <p>Editor focused: {{ focused() }}</p>
+  `,
+})
+class AppComponent {
+  protected readonly editor = BlockNoteEditor.create({
+    initialContent: [{ type: "paragraph", content: "Hello BlockNote" }],
+  });
+  protected readonly editable = signal(true);
+  protected readonly lastChange = signal("none");
+  protected readonly cursorBlock = signal<string | undefined>(undefined);
+  protected readonly focused = signal(false);
+}
+
+bootstrapApplication(AppComponent).catch((error: unknown) => {
+  console.error(error);
+});
+```
+
+## Custom renderers
+
+Register Angular-backed specs with `BlockNoteSchema.create()`. Each factory
+takes a standalone component and the `EnvironmentInjector` that should provide
+its dependencies. Declare a required `context` input with the corresponding
+context type.
+
+| Render            | Factory                          | Context                       | Register in          |
+| ----------------- | -------------------------------- | ----------------------------- | -------------------- |
+| Blocks and frames | `createAngularBlockSpec`         | `AngularBlockContext`         | `blockSpecs`         |
+| Inline content    | `createAngularInlineContentSpec` | `AngularInlineContentContext` | `inlineContentSpecs` |
+| Text styles       | `createAngularStyleSpec`         | `AngularStyleContext`         | `styleSpecs`         |
+
+- **Content slots.** For blocks with `inline` or `plain` content, inline specs
+  with `plain` or `styled` content, and text styles, provide a stable, empty
+  `data-content-dom` descendant or a `findContentDOM` callback. BlockNote manages
+  that element’s contents. Use `content: "none"` for atomic inline components
+  that render from props. A style’s value is `true` for boolean styles or a
+  string for string styles.
+- **Frames.** Set `content: "none"` and `layoutOnly: true` for a layout block.
+  Give child blocks a stable, empty `data-frame-slot` or resolve it with
+  `findFrameSlot`. For a regular block, use `frame: { component, findFrameSlot }`
+  to wrap its content and children in another Angular component. Set
+  `contenteditable="false"` on frame controls outside the slot.
+- **Updates.** Narrow `context().renderMode` to `live` before calling
+  `updateBlock` or `updateInlineContent`.
+- **HTML.** Supply `parse` and `toExternalHTML` to recognize imported markup
+  and control export. The default export uses an Angular snapshot and releases
+  the view immediately. A custom block export can supply `childrenDOM` to keep
+  nested blocks inside the markup. Use `editor.blocksToFullHTML()` when
+  round-tripping the complete block structure.
+
+### Example with a custom schema
+
+Save this as `custom-schema.ts`. Use `CustomSchemaEditor` as a standalone
+route component or import it into another component and render
+`<custom-schema-editor />`. The example groups an alert in a layout and
+places a styled word and an atomic mention inside the alert’s editable text.
+
+```ts
+import {
+  ChangeDetectionStrategy,
+  Component,
+  EnvironmentInjector,
+  inject,
+  input,
+} from "@angular/core";
+import {
+  BlockNoteEditor,
+  BlockNoteSchema,
+  defaultBlockSpecs,
+  defaultInlineContentSpecs,
+  defaultStyleSpecs,
+} from "@blocknote/core";
+import {
+  createAngularBlockSpec,
+  createAngularInlineContentSpec,
+  createAngularStyleSpec,
+  NgxBlockNoteComponent,
+  type AngularBlockContext,
+  type AngularInlineContentContext,
+  type AngularStyleContext,
+} from "@r-zubkov/ngx-blocknote";
+
+const alertConfig = {
+  type: "alert",
+  content: "inline",
+  propSchema: { tone: { default: "info", values: ["info", "warning"] } },
+} as const;
+
+const layoutConfig = {
+  type: "layout",
+  layoutOnly: true,
+  content: "none",
+  propSchema: {},
+} as const;
+
+const mentionConfig = {
+  type: "mention",
+  content: "none",
+  propSchema: { label: { default: "" } },
+} as const;
+
+const emphasisConfig = { type: "emphasis", propSchema: "string" } as const;
+
+@Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <aside [attr.data-alert]="context().block.props.tone">
+      <strong contenteditable="false">{{ context().block.props.tone }}</strong>
+      <div data-content-dom></div>
+    </aside>
+  `,
+})
+class AlertBlock {
+  readonly context = input.required<AngularBlockContext<typeof alertConfig>>();
+}
+
+@Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<section aria-label="Grouped blocks" data-frame-slot></section>`,
+})
+class LayoutBlock {
+  readonly context = input.required<AngularBlockContext<typeof layoutConfig>>();
+}
+
+@Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<span contenteditable="false">@{{ context().inlineContent.props.label }}</span>`,
+})
+class Mention {
+  readonly context =
+    input.required<AngularInlineContentContext<typeof mentionConfig>>();
+}
+
+@Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<mark [attr.data-emphasis]="context().value" data-content-dom></mark>`,
+})
+class Emphasis {
+  readonly context = input.required<AngularStyleContext<typeof emphasisConfig>>();
+}
+
+export function createCustomEditor(environmentInjector: EnvironmentInjector) {
+  const schema = BlockNoteSchema.create({
+    blockSpecs: {
+      paragraph: defaultBlockSpecs.paragraph,
+      alert: createAngularBlockSpec(alertConfig, {
+        component: AlertBlock,
+        environmentInjector,
+      }),
+      layout: createAngularBlockSpec(layoutConfig, {
+        component: LayoutBlock,
+        environmentInjector,
+      }),
+    },
+    inlineContentSpecs: {
+      ...defaultInlineContentSpecs,
+      mention: createAngularInlineContentSpec(mentionConfig, {
+        component: Mention,
+        environmentInjector,
+      }),
+    },
+    styleSpecs: {
+      ...defaultStyleSpecs,
+      emphasis: createAngularStyleSpec(emphasisConfig, {
+        component: Emphasis,
+        environmentInjector,
+      }),
+    },
+  });
+
+  return BlockNoteEditor.create({
+    schema,
+    initialContent: [
+      {
+        type: "layout",
+        children: [
+          {
+            type: "alert",
+            props: { tone: "warning" },
+            content: [
+              { type: "text", text: "Review", styles: { emphasis: "urgent" } },
+              " with ",
+              { type: "mention", props: { label: "Ada" } },
+            ],
+          },
+        ],
+      },
+    ],
+  });
+}
+
+@Component({
+  selector: "custom-schema-editor",
+  imports: [NgxBlockNoteComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<ngx-blocknote [editor]="editor" />`,
+})
+export class CustomSchemaEditor {
+  protected readonly editor = createCustomEditor(inject(EnvironmentInjector));
+}
+```
+
+## Server rendering and hydration
+
+In an Angular SSR app, enable hydration in the shared `app.config.ts` used by
+the browser and server bootstraps. Add the provider to your existing config.
+
+```ts
+import type { ApplicationConfig } from "@angular/core";
+import { provideClientHydration } from "@angular/platform-browser";
+
+export const appConfig: ApplicationConfig = {
+  providers: [provideClientHydration()],
+};
+```
+
+The server renders an empty editor mount. Angular reuses that element on the
+client, where the adapter mounts your editor. Keep the host and projected
+content consistent across both renders, and run DOM-dependent work such as
+custom HTML export in the browser. The custom schema example can run on a
+hydrated route.

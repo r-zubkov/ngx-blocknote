@@ -16,6 +16,10 @@
             "optimization": false
           },
           "configurations": {
+            "quick-start": {
+              "browser": "packed-app/quick-start.ts",
+              "outputPath": "build-quick-start"
+            },
             "custom-schema": {
               "browser": "packed-app/custom-main.ts",
               "server": "packed-app/custom-server.ts",

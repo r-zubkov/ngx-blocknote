@@ -23,8 +23,18 @@ async function openPackedApp(page: Page, buildDirectory: string | undefined) {
   await page.goto(origin);
 }
 
+test("the README quick start opens an editable editor", async ({ page }) => {
+  await openPackedApp(page, process.env["PACKED_QUICK_START_BROWSER_DIR"]);
+
+  const editor = page.getByRole("textbox");
+  await expect(editor).toHaveText("Hello BlockNote");
+  await editor.press("End");
+  await page.keyboard.type("!");
+  await expect(editor).toHaveText("Hello BlockNote!");
+});
+
 test(
-  "the packed quick start edits, emits changes, and switches to read-only",
+  "the packed editor example emits changes and switches to read-only",
   { tag: "@basic-edit" },
   async ({ page }) => {
     await openPackedApp(page, process.env["PACKED_CONSUMER_BROWSER_DIR"]);

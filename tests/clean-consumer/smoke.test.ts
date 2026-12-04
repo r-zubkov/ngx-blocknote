@@ -7,7 +7,9 @@ import { fileURLToPath } from "node:url";
 test("imports the installed package root in Node without a browser DOM", async () => {
   assert.equal(typeof document, "undefined");
 
-  const installedPath = fileURLToPath(import.meta.resolve("ngx-blocknote"));
+  const installedPath = fileURLToPath(
+    import.meta.resolve("@r-zubkov/ngx-blocknote"),
+  );
   const fixturePath = fileURLToPath(new URL("./", import.meta.url));
   assert.ok(
     relative(fixturePath, installedPath).startsWith(`node_modules${sep}`),
@@ -15,7 +17,7 @@ test("imports the installed package root in Node without a browser DOM", async (
   );
   // Plain Node has no Angular linker, so load the JIT compiler for the APF build.
   await import("@angular/compiler");
-  const { NgxBlockNoteComponent } = await import("ngx-blocknote");
+  const { NgxBlockNoteComponent } = await import("@r-zubkov/ngx-blocknote");
   assert.equal(typeof NgxBlockNoteComponent, "function");
 });
 
@@ -27,7 +29,7 @@ test("renders an Angular consumer on the server", async () => {
   const { provideServerRendering, renderApplication } =
     await import("@angular/platform-server");
   const { BlockNoteEditor } = await import("@blocknote/core");
-  const { NgxBlockNoteComponent } = await import("ngx-blocknote");
+  const { NgxBlockNoteComponent } = await import("@r-zubkov/ngx-blocknote");
 
   class ConsumerComponent {
     readonly editor = BlockNoteEditor.create();

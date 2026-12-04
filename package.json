@@ -1,8 +1,15 @@
 {
-  "name": "ngx-blocknote",
+  "name": "@r-zubkov/ngx-blocknote",
   "version": "0.1.0-next.0",
   "license": "MPL-2.0",
-  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/r-zubkov/ngx-blocknote.git"
+  },
+  "publishConfig": {
+    "access": "public",
+    "tag": "next"
+  },
   "packageManager": "pnpm@10.34.9",
   "engines": {
     "node": "^22.22.3 || ^24.15.0 || >=26.0.0"

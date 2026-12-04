@@ -14,7 +14,7 @@ This repository produces one package only:
 ```text
 @blocknote/core
         ↓
-ngx-blocknote
+@r-zubkov/ngx-blocknote
 ```
 
 `@blocknote/core` is already framework-agnostic. It creates a
@@ -48,7 +48,7 @@ Primary research sources:
    `0.57.x` peer range is tested against `0.57.0` and the latest available patch.
    A different minor requires a separate compatibility review.
 3. The toolchain is `pnpm` plus the official Angular workspace, without Nx.
-4. The repository root is the single publishable `ngx-blocknote` library.
+4. The repository root is the single publishable `@r-zubkov/ngx-blocknote` library.
    Consumer and end-to-end fixtures live under `tests/` when required; no demo
    application or nested package directory is part of the product structure.
 5. Public Angular components are standalone; state adapters use signals.
@@ -60,7 +60,7 @@ Primary research sources:
    editor mounts only in a browser.
 9. The package uses ESM and APF partial compilation; a React runtime dependency
    is forbidden.
-10. The package name is the unscoped `ngx-blocknote`; no npm scope is used.
+10. The npm package name is `@r-zubkov/ngx-blocknote`.
 11. Yjs-specific APIs and a dedicated collaboration support matrix are outside
     the first release. Add them only when adapter-owned Yjs behavior exists.
 12. A dependency bot may open update PRs, but it may not automatically widen
@@ -109,11 +109,13 @@ Apply the relevant conditions to each task:
   - Work: choose the package name and check its registry availability.
   - Acceptance: the exact name is recorded in the plan or ADR. The manifest is
     created later in `WS-001`.
-  - Verification: `npm view ngx-blocknote name version --json`.
+  - Verification: `npm view @r-zubkov/ngx-blocknote name version --json`.
   - Completion evidence: on 2026-11-23, the user approved the unscoped package
     name `ngx-blocknote`; `npm view ngx-blocknote name version --json` returned
     `E404 Not Found`, confirming that no package currently exists under that
-    name. npm authentication is intentionally deferred until publishing.
+    name. On 2026-12-04 the user approved `@r-zubkov/ngx-blocknote` instead;
+    the scoped registry lookup also returned `E404`. npm authentication is
+    intentionally deferred until publishing.
 
 - [x] **GOV-002 — Define the support matrix**
   - Dependencies: `RES-001`.
@@ -467,8 +469,8 @@ Apply the relevant conditions to each task:
   - Dependencies: `CORE-003`–`CORE-007`.
   - Work: add create/edit/read-only/events flows to the packed clean-consumer
     fixture and add the README quick start.
-  - Acceptance: the consumer uses only `@blocknote/core` and `ngx-blocknote`;
-    basic editing e2e passes; React is absent.
+  - Acceptance: the consumer uses only `@blocknote/core` and
+    `@r-zubkov/ngx-blocknote`; basic editing e2e passes; React is absent.
   - Verification: `pnpm pack:check` and Chromium MVP e2e.
   - Completion evidence: completed on 2026-11-24. The README quick start
     demonstrates editor creation, document change events, and the editable
@@ -779,11 +781,41 @@ schemas.
     and `corepack pnpm e2e --project=chromium` passed.
 
 - [ ] **REL-001 — Publish the prerelease**
+  - Status: IN PROGRESS — 2026-11-30
   - Dependencies: `GOV-001`, `GOV-003`, `WS-005`, `QA-001`–`QA-003`, `DOC-001`.
   - Acceptance: npm metadata, provenance/access, README, LICENSE, NOTICE, and
     changelog are correct; the registry artifact works in a clean consumer.
   - Verification: registry install smoke and tag verification.
-  - Completion evidence: —
+  - Completion evidence: on 2026-11-30, `corepack pnpm format:check`,
+    `corepack pnpm lint`, `corepack pnpm typecheck`, and `corepack pnpm test`
+    passed. `corepack pnpm pack:check` inspected the production tarball,
+    compiled the clean Angular 22 consumer, and passed three Node checks and
+    five Playwright checks across Chromium, Firefox, and WebKit. The local
+    Firefox run used `MOZ_DISABLE_CONTENT_SANDBOX=1`.
+    `actionlint .github/workflows/prerelease.yml` validated the workflow.
+    After shortening the README and moving the API guide to `docs/usage.md`,
+    `corepack pnpm pack:check` verified that both files are packaged. It built
+    the quick start from the installed README and the editor events, store, and
+    hydrated custom schema examples from the installed guide. Three Node
+    checks and six Playwright checks passed, including typing into the minimal
+    editor. Format, lint, type, and Markdown checks also passed.
+    `npm publish --dry-run` accepted the tarball with public access and tag
+    `next`. Publication and registry verification are pending. The public
+    registry lookup returned `E404`, `npm whoami` returned `ENEEDAUTH`, and
+    the unauthenticated GitHub API returned `404` for the configured source
+    repository. The workflow still needs to reach the remote and run with
+    publish access from a public source repository for provenance.
+    On 2026-12-04 the manifest, consumer imports, published examples, and
+    prerelease workflow were updated for `@r-zubkov/ngx-blocknote`.
+    `corepack pnpm format:check`, `corepack pnpm lint`, `corepack pnpm typecheck`,
+    `corepack pnpm test`, and `corepack pnpm e2e --project=chromium` passed.
+    `corepack pnpm pack:check` installed the scoped archive in a clean consumer
+    and passed three Node checks and six browser checks across Chromium,
+    Firefox, and WebKit. The local Firefox run used
+    `MOZ_DISABLE_CONTENT_SANDBOX=1`. `actionlint .github/workflows/prerelease.yml`
+    passed. `npm pack --dry-run` reported `r-zubkov-ngx-blocknote-0.1.0-next.0.tgz`,
+    and `npm publish --dry-run --tag next --access public` accepted that archive.
+    Publication and registry verification are pending.
 
 - [ ] **MAINT-001 — Configure the update mechanism**
   - Dependencies: `REL-001`, `WS-004`.

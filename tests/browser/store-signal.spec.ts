@@ -1,7 +1,7 @@
 import "@angular/compiler";
 import { computed, Injector, runInInjectionContext } from "@angular/core";
 import { Store } from "@blocknote/core";
-import { toBlockNoteSignal } from "ngx-blocknote";
+import { toBlockNoteSignal } from "@r-zubkov/ngx-blocknote";
 import { expect, test, vi } from "vitest";
 
 test("selects updates, suppresses equal values, and unsubscribes on destroy", () => {

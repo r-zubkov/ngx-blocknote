@@ -4,7 +4,7 @@
     "rootDir": "..",
     "types": ["node"],
     "paths": {
-      "ngx-blocknote": ["../src/public-api.ts"]
+      "@r-zubkov/ngx-blocknote": ["../src/public-api.ts"]
     }
   },
   "include": [

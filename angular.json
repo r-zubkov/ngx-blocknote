@@ -17,7 +17,8 @@
             "assets": [
               { "glob": "NOTICE", "input": ".", "output": "." },
               { "glob": "CHANGELOG.md", "input": ".", "output": "." },
-              { "glob": "README.md", "input": ".", "output": "." }
+              { "glob": "README.md", "input": ".", "output": "." },
+              { "glob": "usage.md", "input": "docs", "output": "docs" }
             ]
           },
           "configurations": {

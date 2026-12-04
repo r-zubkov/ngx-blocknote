@@ -20,7 +20,7 @@ const restrictedImports = [
   },
   {
     regex:
-      "^(?:ngx-blocknote/|@[^/]+/[^/]+/(?:src|dist|types)(?:/|$)|[^@./][^/]*/(?:src|dist|types)(?:/|$))",
+      "^(?:@r-zubkov/ngx-blocknote/|@[^/]+/[^/]+/(?:src|dist|types)(?:/|$)|[^@./][^/]*/(?:src|dist|types)(?:/|$))",
     message: "Import from a public package entry point.",
   },
 ];

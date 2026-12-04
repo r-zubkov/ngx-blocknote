@@ -19,7 +19,7 @@ import {
   createAngularBlockSpec,
   NgxBlockNoteComponent,
   type AngularBlockContext,
-} from "ngx-blocknote";
+} from "@r-zubkov/ngx-blocknote";
 
 const layoutConfig = {
   type: "angularLayout",

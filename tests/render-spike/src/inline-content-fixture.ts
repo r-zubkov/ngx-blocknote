@@ -20,7 +20,7 @@ import {
   createAngularInlineContentSpec,
   NgxBlockNoteComponent,
   type AngularInlineContentContext,
-} from "ngx-blocknote";
+} from "@r-zubkov/ngx-blocknote";
 
 const propSchema = { label: { default: "initial" } } as const;
 const atomConfig = {

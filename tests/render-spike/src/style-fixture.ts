@@ -20,7 +20,7 @@ import {
   createAngularStyleSpec,
   NgxBlockNoteComponent,
   type AngularStyleContext,
-} from "ngx-blocknote";
+} from "@r-zubkov/ngx-blocknote";
 
 const flagConfig = { type: "angularFlag", propSchema: "boolean" } as const;
 const toneConfig = { type: "angularTone", propSchema: "string" } as const;

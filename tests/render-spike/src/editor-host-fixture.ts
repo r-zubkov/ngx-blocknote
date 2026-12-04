@@ -12,7 +12,10 @@ import {
   BlockNoteSchema,
   defaultBlockSpecs,
 } from "@blocknote/core";
-import { injectBlockNoteEditor, NgxBlockNoteComponent } from "ngx-blocknote";
+import {
+  injectBlockNoteEditor,
+  NgxBlockNoteComponent,
+} from "@r-zubkov/ngx-blocknote";
 
 const schema = BlockNoteSchema.create({
   blockSpecs: { paragraph: defaultBlockSpecs.paragraph },

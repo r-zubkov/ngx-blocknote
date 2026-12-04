@@ -1,6 +1,6 @@
 import "@angular/compiler";
 import { Injector, runInInjectionContext } from "@angular/core";
-import { injectBlockNoteEditor } from "ngx-blocknote";
+import { injectBlockNoteEditor } from "@r-zubkov/ngx-blocknote";
 import { expect, test } from "vitest";
 
 test("reports a missing editor host", () => {

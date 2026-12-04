@@ -1,6 +1,6 @@
 import { Component, signal } from "@angular/core";
 import { BlockNoteEditor } from "@blocknote/core";
-import { NgxBlockNoteComponent } from "ngx-blocknote";
+import { NgxBlockNoteComponent } from "@r-zubkov/ngx-blocknote";
 
 @Component({
   selector: "render-spike-root",

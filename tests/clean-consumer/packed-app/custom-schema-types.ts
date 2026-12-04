@@ -1,4 +1,4 @@
-import type { NgxBlockNoteComponent } from "ngx-blocknote";
+import type { NgxBlockNoteComponent } from "@r-zubkov/ngx-blocknote";
 import type { createCustomEditor } from "./custom-schema";
 
 type Equal<A, B> =

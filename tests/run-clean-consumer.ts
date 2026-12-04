@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import {
+  copyFileSync,
   cpSync,
+  mkdirSync,
   mkdtempSync,
   readFileSync,
   rmSync,
@@ -24,14 +26,19 @@ if (
   (boundary !== undefined &&
     boundary !== "--latest" &&
     boundary !== "--min-rxjs" &&
-    boundary !== "--packed")
+    boundary !== "--packed" &&
+    boundary !== "--registry")
 ) {
   throw new Error(
-    "Usage: pnpm test:consumer [--latest | --min-rxjs | --packed]",
+    "Usage: pnpm test:consumer [--latest | --min-rxjs | --packed | --registry]",
   );
 }
 
+mkdirSync("dist", { recursive: true });
 const fixture = mkdtempSync(join(resolve("dist"), "clean-consumer-"));
+const releaseConsumer = boundary === "--packed" || boundary === "--registry";
+const tarball = join(fixture, "ngx-blocknote.tgz");
+const packageName = "@r-zubkov/ngx-blocknote";
 
 function runNode(args: string[]): void {
   execFileSync(process.execPath, args, { cwd: fixture, stdio: "inherit" });
@@ -50,7 +57,7 @@ function packLibrary(pnpmCli: string): void {
   const { files } = JSON.parse(
     execFileSync(
       process.execPath,
-      [pnpmCli, "pack", "--json", "--out", join(fixture, "ngx-blocknote.tgz")],
+      [pnpmCli, "pack", "--json", "--out", tarball],
       {
         cwd: resolve("dist/ngx-blocknote"),
         encoding: "utf8",
@@ -63,10 +70,11 @@ function packLibrary(pnpmCli: string): void {
     "LICENSE",
     "NOTICE",
     "README.md",
-    "fesm2022/ngx-blocknote.mjs",
-    "fesm2022/ngx-blocknote.mjs.map",
+    "docs/usage.md",
+    "fesm2022/r-zubkov-ngx-blocknote.mjs",
+    "fesm2022/r-zubkov-ngx-blocknote.mjs.map",
     "package.json",
-    "types/ngx-blocknote.d.ts",
+    "types/r-zubkov-ngx-blocknote.d.ts",
   ]);
   console.log("Packed files:", paths.join(", "));
 }
@@ -97,40 +105,55 @@ function checkDependencies(pkg: InstalledPackage): void {
 }
 
 function checkPackedBrowser(installManifest: string, angularCli: string): void {
-  const readme = readFileSync(
-    join(dirname(installManifest), "README.md"),
-    "utf8",
-  );
+  const packageDir = dirname(installManifest);
+  const readme = readFileSync(join(packageDir, "README.md"), "utf8");
+  const usage = readFileSync(join(packageDir, "docs", "usage.md"), "utf8");
   const quickStart = readme.match(
-    /## Quick start\r?\n[\s\S]*?\n```ts\r?\n([\s\S]+?)\r?\n```/,
+    /### Mount the editor\r?\n[\s\S]*?\n```ts\r?\n([\s\S]+?)\r?\n```/,
+  )?.[1];
+  const editorExample = usage.match(
+    /### Example with events and a store signal\r?\n[\s\S]*?\n```ts\r?\n([\s\S]+?)\r?\n```/,
   )?.[1];
   const styles = readme.match(
-    /## Styles and fonts\r?\n[\s\S]*?\n```css\r?\n([\s\S]+?)\r?\n```/,
+    /### Add the editor styles\r?\n[\s\S]*?\n```css\r?\n([\s\S]+?)\r?\n```/,
   )?.[1];
   const styleTypes = readme.match(
-    /## Styles and fonts\r?\n[\s\S]*?\n```ts\r?\n([\s\S]+?)\r?\n```/,
+    /### Add the editor styles\r?\n[\s\S]*?\n```ts\r?\n([\s\S]+?)\r?\n```/,
   )?.[1];
-  const appConfig = readme.match(
+  const appConfig = usage.match(
     /## Server rendering and hydration\r?\n[\s\S]*?\n```ts\r?\n([\s\S]+?)\r?\n```/,
   )?.[1];
-  const customSchema = readme.match(
-    /### Alert, mention, text style, and layout\r?\n[\s\S]*?\n```ts\r?\n([\s\S]+?)\r?\n```/,
+  const customSchema = usage.match(
+    /### Example with a custom schema\r?\n[\s\S]*?\n```ts\r?\n([\s\S]+?)\r?\n```/,
   )?.[1];
   assert.ok(
-    quickStart && styles && styleTypes && appConfig && customSchema,
-    "Expected the TypeScript and CSS examples in the packed README",
+    quickStart &&
+      editorExample &&
+      styles &&
+      styleTypes &&
+      appConfig &&
+      customSchema,
+    "Expected the TypeScript and CSS examples in the packaged documentation",
   );
 
   cpSync(
     join(fixture, "packed-app", "angular.json"),
     join(fixture, "angular.json"),
   );
-  writeFileSync(join(fixture, "packed-app", "main.ts"), quickStart);
+  writeFileSync(join(fixture, "packed-app", "quick-start.ts"), quickStart);
+  writeFileSync(join(fixture, "packed-app", "main.ts"), editorExample);
   writeFileSync(join(fixture, "packed-app", "styles.css"), styles);
   writeFileSync(join(fixture, "styles.d.ts"), styleTypes);
   writeFileSync(join(fixture, "packed-app", "app.config.ts"), appConfig);
   writeFileSync(join(fixture, "packed-app", "custom-schema.ts"), customSchema);
   runNode([angularCli, "build", "packed-app"]);
+  runNode([
+    angularCli,
+    "build",
+    "packed-app",
+    "--configuration",
+    "quick-start",
+  ]);
   runNode([
     angularCli,
     "build",
@@ -158,6 +181,11 @@ function checkPackedBrowser(installManifest: string, angularCli: string): void {
       env: {
         ...process.env,
         PACKED_CONSUMER_BROWSER_DIR: join(fixture, "build", "browser"),
+        PACKED_QUICK_START_BROWSER_DIR: join(
+          fixture,
+          "build-quick-start",
+          "browser",
+        ),
         PACKED_CUSTOM_SCHEMA_BROWSER_DIR: customBrowserDir,
       },
     },
@@ -187,10 +215,12 @@ try {
     } else if (boundary === "--min-rxjs") {
       manifest.dependencies["rxjs"] = "7.4.0";
     } else {
-      packLibrary(pnpmCli);
+      if (boundary === "--packed") {
+        packLibrary(pnpmCli);
+      }
       for (const name of [
         ...Object.keys(manifest.dependencies).filter(
-          (name) => name !== "ngx-blocknote",
+          (name) => name !== packageName,
         ),
         "@angular/router",
         "@angular/ssr",
@@ -212,13 +242,14 @@ try {
         manifest.devDependencies[name] = version;
         packedVersions.set(name, version);
       }
-      manifest.dependencies["ngx-blocknote"] = "file:./ngx-blocknote.tgz";
+      manifest.dependencies[packageName] =
+        boundary === "--packed" ? "file:./ngx-blocknote.tgz" : "next";
     }
     writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
   }
 
   runNode([pnpmCli, "install", "--no-frozen-lockfile", "--ignore-scripts"]);
-  if (boundary === "--packed") {
+  if (releaseConsumer) {
     for (const [name, version] of packedVersions) {
       assert.equal(
         installedVersion(name, fixture),
@@ -227,24 +258,29 @@ try {
       );
     }
     const manifestText = readFileSync(
-      require.resolve("ngx-blocknote/package.json"),
+      require.resolve(`${packageName}/package.json`),
       "utf8",
     );
     const manifest = JSON.parse(manifestText) as {
       name: string;
+      version: string;
       type: string;
       license: string;
       exports: unknown;
       peerDependencies: Record<string, string>;
       sideEffects: unknown;
     };
-    assert.equal(manifest.name, "ngx-blocknote");
+    assert.equal(manifest.name, packageName);
+    const { version } = JSON.parse(readFileSync("package.json", "utf8")) as {
+      version: string;
+    };
+    assert.equal(manifest.version, version);
     assert.equal(manifest.type, "module");
     assert.equal(manifest.license, "MPL-2.0");
     assert.deepEqual(manifest.exports, {
       ".": {
-        types: "./types/ngx-blocknote.d.ts",
-        default: "./fesm2022/ngx-blocknote.mjs",
+        types: "./types/r-zubkov-ngx-blocknote.d.ts",
+        default: "./fesm2022/r-zubkov-ngx-blocknote.mjs",
       },
       "./package.json": { default: "./package.json" },
     });
@@ -271,18 +307,22 @@ try {
       ),
     ) as [InstalledPackage];
     assert.ok(
-      consumer.dependencies?.["ngx-blocknote"],
+      consumer.dependencies?.[packageName],
       "Packed library missing from the dependency tree",
     );
     checkDependencies(consumer);
   }
   runNode([require.resolve("typescript/bin/tsc"), "-p", "tsconfig.json"]);
   runNode(["--test", "smoke.test.ts"]);
-  if (boundary === "--packed") {
+  if (releaseConsumer) {
     checkPackedBrowser(
-      require.resolve("ngx-blocknote/package.json"),
+      require.resolve(`${packageName}/package.json`),
       require.resolve("@angular/cli/bin/ng.js"),
     );
+  }
+  const outputTarball = process.env["PACK_CHECK_TARBALL"];
+  if (boundary === "--packed" && outputTarball) {
+    copyFileSync(tarball, outputTarball);
   }
 } finally {
   rmSync(fixture, { recursive: true, force: true });
