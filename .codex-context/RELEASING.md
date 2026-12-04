@@ -19,9 +19,9 @@ basic editing in all three browsers and hydration in Chromium.
 Publishing belongs to `REL-001`. Before dispatching the release, replace
 `(unreleased)` in the changelog heading with the planned publication date.
 Run the **Publish prerelease** workflow from `main`. It builds and checks the
-tarball, publishes that same tarball publicly with provenance and the `next`
-dist-tag, and runs `pnpm test:consumer --registry` against the version resolved
-by the npm tag.
+tarball, publishes it publicly with provenance and the `next` dist-tag, and
+waits for that version to appear in the registry before running
+`pnpm test:consumer --registry`.
 
 For the first publish, set the repository's `NPM_TOKEN` Actions secret with a
 granular token from an npm account authorized to publish in the `@r-zubkov`

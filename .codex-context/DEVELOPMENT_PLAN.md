@@ -815,7 +815,24 @@ schemas.
     `MOZ_DISABLE_CONTENT_SANDBOX=1`. `actionlint .github/workflows/prerelease.yml`
     passed. `npm pack --dry-run` reported `r-zubkov-ngx-blocknote-0.1.0-next.0.tgz`,
     and `npm publish --dry-run --tag next --access public` accepted that archive.
-    Publication and registry verification are pending.
+    The 2026-12-04 public registry check returned only the `0.0.0-stage`
+    placeholder under `latest`. The `0.1.0-next.0` version returned HTTP 404,
+    and the `next` dist-tag was absent. The local `npm stage list` request
+    returned HTTP 401. GitHub Actions run `47328957907` reported successful
+    publication and an HTTP 404 from the immediate consumer verification.
+    The registry subsequently exposed `0.1.0-next.0` under `next` and `latest`
+    with public tarball access and SLSA provenance. The tarball contained the
+    README, LICENSE, NOTICE, and all expected files. Its SHA-1 matched the
+    public registry metadata. `corepack pnpm test:consumer --registry` passed
+    three Node checks and six browser checks across Chromium, Firefox, and
+    WebKit. The local Firefox run used `MOZ_DISABLE_CONTENT_SANDBOX=1`.
+    The workflow now waits for the expected version under `next` before
+    verifying the consumer. `actionlint .github/workflows/prerelease.yml`
+    passed, and the wait step resolved the live `0.1.0-next.0` version.
+    The published changelog contains the correct version and release notes,
+    with the heading still labeled `(unreleased)`. The repository changelog
+    records the actual publication date. The immutable tarball still has the
+    old heading.
 
 - [ ] **MAINT-001 — Configure the update mechanism**
   - Dependencies: `REL-001`, `WS-004`.

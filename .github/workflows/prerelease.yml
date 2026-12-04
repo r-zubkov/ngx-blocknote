@@ -47,5 +47,28 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: npm publish "$RUNNER_TEMP/ngx-blocknote.tgz" --tag next --access public --provenance
+      - name: Wait for registry availability
+        timeout-minutes: 16
+        run: |
+          node --input-type=module <<'JS'
+          import { readFileSync } from "node:fs";
+          import { setTimeout as delay } from "node:timers/promises";
+          const { name, version, publishConfig: { tag } } = JSON.parse(readFileSync("package.json", "utf8"));
+          const registryUrl = new URL(encodeURIComponent(name), "https://registry.npmjs.org/");
+          const deadline = Date.now() + 15 * 60_000;
+          console.log(`Waiting for ${name}@${tag} to resolve to ${version}.`);
+          do {
+            registryUrl.searchParams.set("releaseCheck", String(Date.now()));
+            const metadata = await fetch(registryUrl, { signal: AbortSignal.timeout(10_000) })
+              .then((response) => response.ok ? response.json() : undefined)
+              .catch(() => undefined);
+            if (metadata?.["dist-tags"]?.[tag] === version && metadata.versions?.[version]?.dist?.tarball) {
+              console.log(`${name}@${version} is available under ${tag}.`);
+              process.exit(0);
+            }
+            await delay(15_000);
+          } while (Date.now() < deadline);
+          throw new Error(`${name}@${tag} did not expose version ${version} within 15 minutes.`);
+          JS
       - name: Verify the registry package
         run: pnpm test:consumer --registry
