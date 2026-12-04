@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.0 (2026-12-04)
+
+- First stable release of the zoneless Angular 22 adapter. Mount a caller-owned
+  BlockNote editor and connect typed content, selection, and focus events and
+  extension store signals to Angular.
+- Render custom blocks, inline content, text styles, and frames with standalone
+  Angular components. Use the editor in browser apps and on hydrated SSR routes.
+- Requires Angular `>=22.3.0 <23.0.0`, BlockNote core `>=0.57.0 <0.58.0`, and
+  RxJS `^7.4.0`. To upgrade from `0.1.0-next.1`, install the `latest` version.
+  Existing imports, editor setup, and documents carry over without migration.
+
 ## 0.1.0-next.1 (2026-12-04)
 
 - Switched GitHub Actions releases to npm Trusted Publishing (OIDC).
