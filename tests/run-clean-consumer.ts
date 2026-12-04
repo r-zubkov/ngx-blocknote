@@ -285,7 +285,6 @@ try {
       "@angular/common",
       "@angular/core",
       "@blocknote/core",
-      "rxjs",
     ]);
     assert.equal(manifest.sideEffects, false);
     assert.ok(

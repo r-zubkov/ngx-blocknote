@@ -52,9 +52,10 @@ Keep one validated BlockNote minor line by default.
   `pnpm pack:check` to cover browser behavior and the packed clean consumer.
 - For a BlockNote patch or a changed support range, verify the supported minimum
   and the proposed version. After `pnpm build`, use `pnpm test:consumer` with
-  the workspace pins, `pnpm test:consumer --min-rxjs` for the minimum
-  RxJS version, and `pnpm test:consumer --latest` for the latest supported
-  consumer. The packed check also uses the workspace versions.
+  the workspace pins, `pnpm test:consumer --min-rxjs` for the minimum RxJS 7
+  version accepted by the workspace Angular version, and
+  `pnpm test:consumer --latest` for the latest supported consumer. The packed
+  check also uses the workspace versions.
 - When changing support ranges, align `package.json`, the
   [README compatibility table](../README.md#compatibility), the clean-consumer
   manifest, the range settings in [the consumer runner](../tests/run-clean-consumer.ts),

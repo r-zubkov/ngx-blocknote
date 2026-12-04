@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.3 (2026-12-04)
+
+- Removes the adapter's RxJS peer dependency. Angular defines the RxJS
+  requirement for the application.
+- Lists the Angular and BlockNote peer ranges in the README compatibility table.
+- Adds npm search keywords for Angular and BlockNote editor integrations.
+
 ## 0.1.2 (2026-12-04)
 
 - Supports Angular 22+ with zoneless change detection.

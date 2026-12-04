@@ -35,10 +35,11 @@ describe the adapter API. The [manifest](../package.json) defines the peer and
 engine ranges. Keep the [public compatibility table](../README.md#compatibility)
 and consumer fixtures aligned when support changes.
 
-Consumers supply Angular, BlockNote, and RxJS. The library ships as ESM in Angular
-Package Format with partial compilation. Collaboration engines and concrete UI
-libraries stay outside the adapter. Preserve the documented BlockNote CSS imports
-and keep TypeScript entry points tree-shakeable.
+Consumers supply Angular and BlockNote. Angular defines the RxJS requirement.
+The library ships as ESM in Angular Package Format with partial compilation.
+Collaboration engines and concrete UI libraries stay outside the adapter.
+Preserve the documented BlockNote CSS imports and keep TypeScript entry points
+tree-shakeable.
 
 Focus regression coverage on editor mount, swap and remount, typed events and
 stores, custom renderers and serialization, SSR and hydration, and route teardown.

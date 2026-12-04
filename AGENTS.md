@@ -25,9 +25,8 @@
 ## Public documentation
 
 - Keep one row for the current package version in the README compatibility
-  table. Show Angular as 22+ with zoneless change detection alongside the
-  BlockNote and RxJS ranges from `package.json`. Record release-specific support
-  changes in `CHANGELOG.md`.
+  table. Use lowercase headers and show the Angular and BlockNote peer ranges
+  from `package.json`. Record release-specific support changes in `CHANGELOG.md`.
 - Keep `npm install @r-zubkov/ngx-blocknote` as the quick-start install command
   and preserve the link to the optional local build instructions.
 
