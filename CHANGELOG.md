@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.6 (2026-12-05)
+
+- Exports `NgxBlockNoteEditor`, `NgxBlockNoteEditorOptions`, and `PartialBlock`
+  from the package root alongside `NgxBlockNoteComponent`. The editor and types
+  retain BlockNote's schema inference.
+- Updates the quick start and usage examples to create editors through
+  `NgxBlockNoteEditor`.
+
 ## 0.1.5 (2026-12-05)
 
 - Verifies that Angular views are released after repeated removal of custom

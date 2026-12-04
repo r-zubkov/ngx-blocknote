@@ -24,7 +24,7 @@ To try a [local build](#build-a-tarball), copy the tarball to your Angular appâ€
 root directory and run the following command there.
 
 ```sh
-npm install ./r-zubkov-ngx-blocknote-0.1.5.tgz
+npm install ./r-zubkov-ngx-blocknote-0.1.6.tgz
 ```
 
 ### Add the editor styles
@@ -95,7 +95,7 @@ The guide ships with the package at
 
 | ngx-blocknote | angular    | `@blocknote/core`  |
 | ------------- | ---------- | ------------------ |
-| `0.1.5`       | `>=22.0.0` | `>=0.57.0 <0.58.0` |
+| `0.1.6`       | `>=22.0.0` | `>=0.57.0 <0.58.0` |
 
 See [Angularâ€™s compatibility guide](https://angular.dev/reference/versions) for
 Node.js and TypeScript requirements.
