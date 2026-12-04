@@ -17,6 +17,10 @@ jobs:
     permissions:
       contents: read
       id-token: write
+    outputs:
+      version: ${{ steps.release.outputs.version }}
+      tag: ${{ steps.release.outputs.tag }}
+      artifact-id: ${{ steps.archive.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -26,12 +30,13 @@ jobs:
           node-version: "24.20.0"
           package-manager-cache: false
       - uses: pnpm/action-setup@v4
-      - name: Verify release metadata
+      - name: Prepare release metadata and notes
         id: release
         run: |
           node --input-type=module <<'JS'
           import assert from "node:assert/strict";
-          import { appendFileSync, readFileSync } from "node:fs";
+          import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
+          import { join } from "node:path";
           const manifest = JSON.parse(readFileSync("package.json", "utf8"));
           assert.equal(manifest.name, "@r-zubkov/ngx-blocknote");
           assert.match(
@@ -41,12 +46,36 @@ jobs:
           assert.equal(manifest.publishConfig?.access, "public");
           assert.ok(!manifest.private);
           const tag = manifest.version.includes("-next.") ? "next" : "latest";
-          appendFileSync(process.env.GITHUB_OUTPUT, `tag=${tag}\n`);
+          appendFileSync(process.env.GITHUB_OUTPUT, `version=${manifest.version}\ntag=${tag}\n`);
+
+          const changelog = readFileSync("CHANGELOG.md", "utf8").split(/\r?\n/);
+          const releaseHeading = /^ {0,3}##[ \t]+(\S+)[ \t]+\(/;
+          const start = changelog.findIndex((line) => releaseHeading.exec(line)?.[1] === manifest.version);
+          let notes = "";
+          if (start !== -1) {
+            const end = changelog.findIndex((line, index) => index > start && /^ {0,3}##(?:[ \t]|$)/.test(line));
+            notes = changelog.slice(start + 1, end === -1 ? changelog.length : end).join("\n");
+          }
+          if (!notes.trim()) {
+            console.log(`No changelog notes for ${manifest.version}. The release description will be empty.`);
+            notes = "";
+          }
+          writeFileSync(join(process.env.RUNNER_TEMP, "release-notes.md"), notes);
           JS
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium firefox webkit
       - name: Verify and save the package
         run: PACK_CHECK_TARBALL="$RUNNER_TEMP/ngx-blocknote.tgz" pnpm pack:check
+      - name: Store the verified package and release notes
+        id: archive
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-package-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/ngx-blocknote.tgz
+            ${{ runner.temp }}/release-notes.md
+          compression-level: 0
+          if-no-files-found: error
       - name: Publish to npm
         env:
           NPM_RELEASE_TAG: ${{ steps.release.outputs.tag }}
@@ -79,3 +108,64 @@ jobs:
           JS
       - name: Verify the registry package
         run: pnpm test:consumer --registry
+
+  publish-github-package:
+    needs: publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      packages: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.publish.outputs.artifact-id }}
+          path: ${{ runner.temp }}
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24.20.0"
+          package-manager-cache: false
+          registry-url: "https://npm.pkg.github.com"
+          scope: "@r-zubkov"
+      - name: Publish to GitHub Packages
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NPM_RELEASE_TAG: ${{ needs.publish.outputs.tag }}
+        run: npm publish "$RUNNER_TEMP/ngx-blocknote.tgz" --tag "$NPM_RELEASE_TAG" --registry https://npm.pkg.github.com
+
+  create-github-release:
+    needs: [publish, publish-github-package]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.publish.outputs.artifact-id }}
+          path: ${{ runner.temp }}
+      - name: Create the tag and GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: v${{ needs.publish.outputs.version }}
+          NPM_RELEASE_TAG: ${{ needs.publish.outputs.tag }}
+        shell: bash
+        run: |
+          release_flags=(--latest)
+          if [[ "$NPM_RELEASE_TAG" == next ]]; then
+            release_flags=(--prerelease --latest=false)
+          fi
+
+          existing_tag=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$RELEASE_TAG" \
+            --jq ".[] | select(.ref == \"refs/tags/$RELEASE_TAG\") | .ref")
+          if [[ -n "$existing_tag" ]]; then
+            tag_commit=$(gh api "repos/$GITHUB_REPOSITORY/commits/tags/$RELEASE_TAG" --jq .sha)
+            if [[ "$tag_commit" != "$GITHUB_SHA" ]]; then
+              echo "Tag $RELEASE_TAG points to $tag_commit, expected $GITHUB_SHA." >&2
+              exit 1
+            fi
+            release_flags+=(--verify-tag)
+          fi
+
+          gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --title "$RELEASE_TAG" \
+            --notes-file "$RUNNER_TEMP/release-notes.md" "${release_flags[@]}"

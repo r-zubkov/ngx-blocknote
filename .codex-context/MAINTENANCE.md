@@ -101,6 +101,20 @@ consumer check complete.
 The [release workflow](../.github/workflows/release.yml) uses npm
 [Trusted Publishing](https://docs.npmjs.com/trusted-publishers/#for-github-actions)
 for `r-zubkov/ngx-blocknote` and `release.yml`. It waits for the selected tag to
-resolve to the exact version before testing the registry package. If publication
-succeeds and consumer verification fails, retry `pnpm test:consumer --registry`
-from the release commit.
+resolve to the exact version before testing the registry package. After that
+check passes, the workflow publishes the same tarball to GitHub Packages with
+the same distribution tag. It then creates the GitHub Release and its
+`v<version>` tag on the release commit. Versions on `next` are GitHub
+prereleases. The workflow copies the Markdown under the matching
+`## X.Y.Z (YYYY-MM-DD)` heading in [CHANGELOG.md](../CHANGELOG.md) into the
+release description. The next level-two heading ends the section. A missing
+or empty section produces an empty description, which can be edited on GitHub
+after publication.
+
+After the first GitHub Packages publication, set the package visibility to
+Public in its package settings to show it to repository visitors.
+
+If publication to npm succeeds and consumer verification fails, retry
+`pnpm test:consumer --registry` from the release commit. If a GitHub job
+fails after the npm job completes, use **Re-run failed jobs** in the original
+workflow run to resume from the failed job.
