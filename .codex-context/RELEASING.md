@@ -1,13 +1,14 @@
-# Package versioning and prereleases
+# Publishing to npm
 
 Set the version in the root `package.json` and record changes under the matching
 heading in `CHANGELOG.md`. The Angular production build copies the version and
 changelog into the package.
 
-Use SemVer prerelease versions such as `0.1.0-next.0` and increment the numeric
-suffix for each candidate on that release line. The npm dist-tag for prereleases
-is `next`. Consumers opt in with `pnpm add @r-zubkov/ngx-blocknote@next`. The
-stable release uses the `latest` dist-tag.
+The **Publish to npm** workflow selects the dist-tag from the version.
+A stable version such as `0.1.0` uses `latest`. A prerelease such as
+`0.1.0-next.1` uses `next`. Increment the numeric suffix for each candidate on
+the same release line. Consumers opt in with
+`pnpm add @r-zubkov/ngx-blocknote@next`.
 
 Install the Playwright browsers with
 `pnpm exec playwright install chromium firefox webkit`. On Linux CI, add
@@ -16,18 +17,16 @@ Run `pnpm pack:check` to produce and inspect a temporary tarball from
 `dist/ngx-blocknote`, install it in the clean Angular fixture, and verify
 basic editing in all three browsers and hydration in Chromium.
 
-Publishing belongs to `REL-001`. Before dispatching the release, replace
-`(unreleased)` in the changelog heading with the planned publication date.
-Run the **Publish prerelease** workflow from `main`. It builds and checks the
-tarball, publishes it publicly with provenance and the `next` dist-tag, and
-waits for that version to appear in the registry before running
-`pnpm test:consumer --registry`.
+Set up [Trusted Publishing](https://docs.npmjs.com/trusted-publishers/#for-github-actions)
+in the npm settings for `@r-zubkov/ngx-blocknote`. Select GitHub Actions and set
+the user to `r-zubkov`, the repository to `ngx-blocknote`, and the workflow
+filename to `release.yml`. Leave the environment field empty and enable
+**Allow npm publish**. The workflow authenticates with OIDC, and npm generates
+provenance for this public package and repository.
 
-For the first publish, set the repository's `NPM_TOKEN` Actions secret with a
-granular token from an npm account authorized to publish in the `@r-zubkov`
-scope.
-The token needs package write access and **Bypass 2FA** for CI. After the package
-exists, npm trusted publishing can authorize `prerelease.yml` directly, at
-which point the token can be removed. If publication succeeds and the registry
-check fails, retry the registry check separately to avoid republishing the
-same version.
+Before dispatching a release, replace `(unreleased)` in the changelog heading
+with the publication date and push the version commit to `main`. Run
+**Publish to npm** from `main`. It publishes the tested tarball, waits until
+the selected dist-tag resolves to that exact version, and runs
+`pnpm test:consumer --registry` against the published version. If publication
+succeeds and verification fails, retry that command from the release commit.

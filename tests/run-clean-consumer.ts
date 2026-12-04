@@ -197,6 +197,9 @@ try {
   const manifestPath = join(fixture, "package.json");
   const require = createRequire(manifestPath);
   const packedVersions = new Map<string, string>();
+  const { version: releaseVersion } = JSON.parse(
+    readFileSync("package.json", "utf8"),
+  ) as { version: string };
 
   if (boundary) {
     const manifest = JSON.parse(readFileSync(manifestPath, "utf8")) as {
@@ -243,7 +246,7 @@ try {
         packedVersions.set(name, version);
       }
       manifest.dependencies[packageName] =
-        boundary === "--packed" ? "file:./ngx-blocknote.tgz" : "next";
+        boundary === "--packed" ? "file:./ngx-blocknote.tgz" : releaseVersion;
     }
     writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
   }
@@ -271,10 +274,7 @@ try {
       sideEffects: unknown;
     };
     assert.equal(manifest.name, packageName);
-    const { version } = JSON.parse(readFileSync("package.json", "utf8")) as {
-      version: string;
-    };
-    assert.equal(manifest.version, version);
+    assert.equal(manifest.version, releaseVersion);
     assert.equal(manifest.type, "module");
     assert.equal(manifest.license, "MPL-2.0");
     assert.deepEqual(manifest.exports, {

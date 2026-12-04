@@ -68,6 +68,8 @@ Primary research sources:
     releases.
 13. The library and fixtures target Angular 22 zoneless. Zone-based Angular and
     Angular versions below 22 are outside the supported scope.
+14. The manual `release.yml` workflow publishes through npm Trusted Publishing.
+    Stable versions use `latest`, and `-next.N` prereleases use `next`.
 
 ## 3. Task Status Rules
 
@@ -833,6 +835,17 @@ schemas.
     with the heading still labeled `(unreleased)`. The repository changelog
     records the actual publication date. The immutable tarball still has the
     old heading.
+    On 2026-12-04 the shared `release.yml` workflow replaced the prerelease
+    workflow and moved authentication to npm Trusted Publishing. Local
+    checks confirmed that stable versions select `latest` and `-next.N`
+    versions select `next`. The registry wait check handled an old tag for
+    both channels and resolved the live `0.1.0-next.0` prerelease. Local npm
+    publish dry runs used both selected tags. `actionlint`,
+    `corepack pnpm format:check`, `corepack pnpm lint`, and
+    `corepack pnpm typecheck` passed. `corepack pnpm pack:check` and
+    `corepack pnpm test:consumer --registry` each passed three Node checks
+    and six browser checks. The Trusted Publisher connection and a live OIDC
+    publish are pending.
 
 - [ ] **MAINT-001 — Configure the update mechanism**
   - Dependencies: `REL-001`, `WS-004`.

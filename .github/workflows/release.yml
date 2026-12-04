@@ -1,4 +1,4 @@
-name: Publish prerelease
+name: Publish to npm
 
 on:
   workflow_dispatch:
@@ -7,7 +7,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: npm-prerelease
+  group: npm-release
 
 jobs:
   publish:
@@ -25,19 +25,23 @@ jobs:
         with:
           node-version: "24.20.0"
           package-manager-cache: false
-          registry-url: https://registry.npmjs.org
       - uses: pnpm/action-setup@v4
-      - name: Verify prerelease metadata
+      - name: Verify release metadata
+        id: release
         run: |
           node --input-type=module <<'JS'
           import assert from "node:assert/strict";
-          import { readFileSync } from "node:fs";
+          import { appendFileSync, readFileSync } from "node:fs";
           const manifest = JSON.parse(readFileSync("package.json", "utf8"));
           assert.equal(manifest.name, "@r-zubkov/ngx-blocknote");
-          assert.match(manifest.version, /^\d+\.\d+\.\d+-next\.\d+$/);
-          assert.equal(manifest.publishConfig?.tag, "next");
+          assert.match(
+            manifest.version,
+            /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-next\.(0|[1-9]\d*))?$/,
+          );
           assert.equal(manifest.publishConfig?.access, "public");
           assert.ok(!manifest.private);
+          const tag = manifest.version.includes("-next.") ? "next" : "latest";
+          appendFileSync(process.env.GITHUB_OUTPUT, `tag=${tag}\n`);
           JS
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium firefox webkit
@@ -45,15 +49,18 @@ jobs:
         run: PACK_CHECK_TARBALL="$RUNNER_TEMP/ngx-blocknote.tgz" pnpm pack:check
       - name: Publish to npm
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish "$RUNNER_TEMP/ngx-blocknote.tgz" --tag next --access public --provenance
+          NPM_RELEASE_TAG: ${{ steps.release.outputs.tag }}
+        run: npm publish "$RUNNER_TEMP/ngx-blocknote.tgz" --tag "$NPM_RELEASE_TAG" --access public --registry https://registry.npmjs.org
       - name: Wait for registry availability
         timeout-minutes: 16
+        env:
+          NPM_RELEASE_TAG: ${{ steps.release.outputs.tag }}
         run: |
           node --input-type=module <<'JS'
           import { readFileSync } from "node:fs";
           import { setTimeout as delay } from "node:timers/promises";
-          const { name, version, publishConfig: { tag } } = JSON.parse(readFileSync("package.json", "utf8"));
+          const { name, version } = JSON.parse(readFileSync("package.json", "utf8"));
+          const tag = process.env.NPM_RELEASE_TAG;
           const registryUrl = new URL(encodeURIComponent(name), "https://registry.npmjs.org/");
           const deadline = Date.now() + 15 * 60_000;
           console.log(`Waiting for ${name}@${tag} to resolve to ${version}.`);
