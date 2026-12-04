@@ -24,7 +24,7 @@ To try a [local build](#build-a-tarball), copy the tarball to the app root
 and install it there.
 
 ```sh
-npm install ./r-zubkov-ngx-blocknote-0.1.0.tgz
+npm install ./r-zubkov-ngx-blocknote-0.1.1.tgz
 ```
 
 ### Add the editor styles
@@ -90,7 +90,7 @@ The guide ships with the package at
 
 | ngx-blocknote | Angular, using zoneless change detection | BlockNote core     | RxJS     |
 | ------------- | ---------------------------------------- | ------------------ | -------- |
-| Unreleased    | `>=22.0.0`                               | `>=0.57.0 <0.58.0` | `^7.4.0` |
+| `0.1.1`       | `>=22.0.0`                               | `>=0.57.0 <0.58.0` | `^7.4.0` |
 | `0.1.0`       | `>=22.3.0 <23.0.0`                       | `>=0.57.0 <0.58.0` | `^7.4.0` |
 
 Use TypeScript `6.0.x` and Node.js `^22.22.3`, `^24.15.0`, or `>=26.0.0`,

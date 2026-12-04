@@ -1,8 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.1.1 (2026-12-04)
 
-- Sets the minimum Angular version to 22.0.0.
+- Lowers the minimum Angular version to 22.0.0 and removes the upper bound
+  from the Angular peer dependency range.
 
 ## 0.1.0 (2026-12-04)
 
