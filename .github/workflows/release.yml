@@ -80,22 +80,41 @@ jobs:
         env:
           NPM_RELEASE_TAG: ${{ steps.release.outputs.tag }}
         run: npm publish "$RUNNER_TEMP/ngx-blocknote.tgz" --tag "$NPM_RELEASE_TAG" --access public --registry https://registry.npmjs.org
+
+  verify-npm-package:
+    needs: publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24.20.0"
+          package-manager-cache: false
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium firefox webkit
       - name: Wait for registry availability
         timeout-minutes: 16
         env:
-          NPM_RELEASE_TAG: ${{ steps.release.outputs.tag }}
+          NPM_RELEASE_TAG: ${{ needs.publish.outputs.tag }}
         run: |
           node --input-type=module <<'JS'
           import { readFileSync } from "node:fs";
           import { setTimeout as delay } from "node:timers/promises";
           const { name, version } = JSON.parse(readFileSync("package.json", "utf8"));
           const tag = process.env.NPM_RELEASE_TAG;
-          const registryUrl = new URL(encodeURIComponent(name), "https://registry.npmjs.org/");
+          // Use the same URL and metadata format as pnpm's npm resolver.
+          const registryUrl = new URL(name.replace("/", "%2F"), "https://registry.npmjs.org/");
           const deadline = Date.now() + 15 * 60_000;
           console.log(`Waiting for ${name}@${tag} to resolve to ${version}.`);
           do {
-            registryUrl.searchParams.set("releaseCheck", String(Date.now()));
-            const metadata = await fetch(registryUrl, { signal: AbortSignal.timeout(10_000) })
+            const metadata = await fetch(registryUrl, {
+              headers: { accept: "application/vnd.npm.install-v1+json; q=1.0, application/json; q=0.8, */*" },
+              signal: AbortSignal.timeout(10_000),
+            })
               .then((response) => response.ok ? response.json() : undefined)
               .catch(() => undefined);
             if (metadata?.["dist-tags"]?.[tag] === version && metadata.versions?.[version]?.dist?.tarball) {
@@ -110,7 +129,7 @@ jobs:
         run: pnpm test:consumer --registry
 
   publish-github-package:
-    needs: publish
+    needs: [publish, verify-npm-package]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:

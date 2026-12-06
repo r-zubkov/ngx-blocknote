@@ -100,9 +100,10 @@ consumer check complete.
 
 The [release workflow](../.github/workflows/release.yml) uses npm
 [Trusted Publishing](https://docs.npmjs.com/trusted-publishers/#for-github-actions)
-for `r-zubkov/ngx-blocknote` and `release.yml`. It waits for the selected tag to
-resolve to the exact version before testing the registry package. After that
-check passes, the workflow publishes the same tarball to GitHub Packages with
+for `r-zubkov/ngx-blocknote` and `release.yml`. The registry verification job
+waits for the selected tag to resolve to the exact version in the same npm
+metadata used by pnpm before testing the registry package. After that check
+passes, the workflow publishes the same tarball to GitHub Packages with
 the same distribution tag. It then creates the GitHub Release and its
 `v<version>` tag on the release commit. Versions on `next` are GitHub
 prereleases. The workflow copies the Markdown under the matching
@@ -114,7 +115,12 @@ after publication.
 After the first GitHub Packages publication, set the package visibility to
 Public in its package settings to show it to repository visitors.
 
-If publication to npm succeeds and consumer verification fails, retry
-`pnpm test:consumer --registry` from the release commit. If a GitHub job
-fails after the npm job completes, use **Re-run failed jobs** in the original
-workflow run to resume from the failed job.
+If a job fails after the npm publish job succeeds, use **Re-run failed jobs**
+in the original workflow run to resume at registry verification or the failed
+GitHub job. To run the registry check locally, use
+`pnpm test:consumer --registry` from the release commit.
+
+For older runs that tested the registry in the npm publish job, a failed
+consumer check can leave the version already published to npm. After the local
+registry check passes, use the original run's release package artifact to
+publish to GitHub Packages and create the GitHub Release on that run's commit.
