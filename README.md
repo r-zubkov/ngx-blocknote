@@ -1,13 +1,19 @@
 # ngx-blocknote
 
-**BlockNote for Angular 22+**
+**Angular 22+ adapter for the BlockNote editor engine**
 
-Mount an editor with `<ngx-blocknote>`, connect it to Angular inputs, outputs,
-and signals, and render your own blocks with standalone Angular components.
-Bring your own toolbar and menus.
+`ngx-blocknote` mounts an editor created with `@blocknote/core` in your Angular
+app. The editor supports text editing in built-in blocks such as paragraphs,
+headings, and lists.
 
-[Quick start](#quick-start) · [Compatibility](#compatibility) ·
-[Usage guide](docs/usage.md) · [Development](#development)
+The formatting toolbar, slash menu (`/`) for inserting blocks, and block side
+menu require a separate UI implementation. You can
+[build your own Angular UI](docs/ui-implementation.md) or choose
+one of the [existing UI implementations](#ui-implementations).
+
+[Quick start](#quick-start) · [UI implementations](#ui-implementations) ·
+[Compatibility](#compatibility) · [Usage guide](docs/usage.md) ·
+[Development](#development)
 
 ## Quick start
 
@@ -74,10 +80,16 @@ bootstrapApplication(AppComponent).catch(console.error);
 Run `npx ng serve` and open the URL Angular prints. You should see an editable
 paragraph that says **Hello BlockNote**. Click the paragraph and type to try it.
 
+## UI implementations
+
+- [Taiga UI][taiga-ui-repo] (in development)
+
 ## Usage guide
 
-- [Editor API and signals](docs/usage.md#editor-api) explains ownership, read-only mode,
-  events, and extension stores.
+- [Editor API and signals](docs/usage.md#editor-api) explains ownership,
+  read-only mode, events, and extension stores.
+- [Build your own Angular UI](docs/ui-implementation.md) lists editor controls
+  and the BlockNote APIs for implementing them.
 - [Save and load a document](docs/usage.md#save-and-load-a-document) shows how
   to persist the editor’s JSON and restore it on reload.
 - [Custom renderers](docs/usage.md#custom-renderers) covers blocks, inline
@@ -86,8 +98,7 @@ paragraph that says **Hello BlockNote**. Click the paragraph and type to try it.
 - [Server rendering and hydration](docs/usage.md#server-rendering-and-hydration)
   shows how to use the editor on an Angular SSR route.
 
-The guide ships with the package at
-`node_modules/@r-zubkov/ngx-blocknote/docs/usage.md`.
+Both guides ship with the package in `node_modules/@r-zubkov/ngx-blocknote/docs/`.
 
 ## Compatibility
 
@@ -136,3 +147,5 @@ Report bugs or request features in [GitHub Issues](https://github.com/r-zubkov/n
 ## License
 
 [MPL-2.0](LICENSE) · [BlockNote attribution](NOTICE) · [Changelog](CHANGELOG.md)
+
+[taiga-ui-repo]: https://github.com/r-zubkov/ngx-blocknote-taiga-ui

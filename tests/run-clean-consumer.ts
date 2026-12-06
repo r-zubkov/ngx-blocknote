@@ -70,6 +70,7 @@ function packLibrary(pnpmCli: string): void {
     "LICENSE",
     "NOTICE",
     "README.md",
+    "docs/ui-implementation.md",
     "docs/usage.md",
     "fesm2022/r-zubkov-ngx-blocknote.mjs",
     "fesm2022/r-zubkov-ngx-blocknote.mjs.map",

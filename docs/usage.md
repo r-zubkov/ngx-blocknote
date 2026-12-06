@@ -4,6 +4,7 @@ Start with the [quick start](../README.md#quick-start) for a runnable editor
 and setup instructions.
 
 - [Editor API and signals](#editor-api)
+- [Build your own Angular UI](ui-implementation.md)
 - [Save and load a document](#save-and-load-a-document)
 - [Custom renderers](#custom-renderers)
 - [Server rendering and hydration](#server-rendering-and-hydration)

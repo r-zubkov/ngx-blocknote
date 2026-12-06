@@ -18,6 +18,11 @@
               { "glob": "NOTICE", "input": ".", "output": "." },
               { "glob": "CHANGELOG.md", "input": ".", "output": "." },
               { "glob": "README.md", "input": ".", "output": "." },
+              {
+                "glob": "ui-implementation.md",
+                "input": "docs",
+                "output": "docs"
+              },
               { "glob": "usage.md", "input": "docs", "output": "docs" }
             ]
           },
