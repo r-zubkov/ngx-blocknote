@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.8 (2026-12-06)
+
+- Adds an Angular UI guide with a working Bold button example and guidance
+  for building formatting toolbars, slash menus, block side menus, table
+  handles, and controls for links, files, and emoji using BlockNote APIs.
+  The guide ships with the npm package.
+- Clarifies in the README and package description that editor controls come
+  from a separate UI implementation, and links to the Taiga UI integration
+  from the README.
+
 ## 0.1.7 (2026-12-06)
 
 - **Breaking change.** Update these imports from `@r-zubkov/ngx-blocknote` to
