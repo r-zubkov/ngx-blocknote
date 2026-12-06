@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- **Breaking change.** Update these imports from `@r-zubkov/ngx-blocknote` to
+  `@blocknote/core`.
+  - Replace `NgxBlockNoteEditor` with `BlockNoteEditor`.
+  - Replace `NgxBlockNoteEditorOptions` with `BlockNoteEditorOptions`.
+  - Import `PartialBlock` under the same name.
+
 ## 0.1.6 (2026-12-05)
 
 - Exports `NgxBlockNoteEditor`, `NgxBlockNoteEditorOptions`, and `PartialBlock`

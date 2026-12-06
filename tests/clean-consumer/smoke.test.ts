@@ -17,11 +17,9 @@ test("imports the installed package root in Node without a browser DOM", async (
   );
   // Plain Node has no Angular linker, so load the JIT compiler for the APF build.
   await import("@angular/compiler");
-  const { NgxBlockNoteComponent, NgxBlockNoteEditor } =
-    await import("@r-zubkov/ngx-blocknote");
-  const { BlockNoteEditor } = await import("@blocknote/core");
-  assert.equal(typeof NgxBlockNoteComponent, "function");
-  assert.equal(NgxBlockNoteEditor, BlockNoteEditor);
+  const adapter = await import("@r-zubkov/ngx-blocknote");
+  assert.equal(typeof adapter.NgxBlockNoteComponent, "function");
+  assert.equal("NgxBlockNoteEditor" in adapter, false);
 });
 
 test("renders an Angular consumer on the server", async () => {
@@ -31,11 +29,11 @@ test("renders an Angular consumer on the server", async () => {
   const { bootstrapApplication } = await import("@angular/platform-browser");
   const { provideServerRendering, renderApplication } =
     await import("@angular/platform-server");
-  const { NgxBlockNoteComponent, NgxBlockNoteEditor } =
-    await import("@r-zubkov/ngx-blocknote");
+  const { BlockNoteEditor } = await import("@blocknote/core");
+  const { NgxBlockNoteComponent } = await import("@r-zubkov/ngx-blocknote");
 
   class ConsumerComponent {
-    readonly editor = NgxBlockNoteEditor.create();
+    readonly editor = BlockNoteEditor.create();
   }
   Component({
     selector: "consumer-root",

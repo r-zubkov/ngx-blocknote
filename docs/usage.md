@@ -15,10 +15,9 @@ events to Angular. When the editor changes or the host is removed, Angular
 removes the host’s listeners and unmounts the editor. You can reuse the same
 instance later.
 
-`NgxBlockNoteEditor` is the package's export of the `BlockNoteEditor` class.
-Import it alongside `NgxBlockNoteComponent` from `@r-zubkov/ngx-blocknote`.
-The package also exports `PartialBlock` for initial content and
-`NgxBlockNoteEditorOptions` for typing editor options.
+Import `BlockNoteEditor` and engine types such as `BlockNoteEditorOptions`
+and `PartialBlock` from `@blocknote/core`. Import `NgxBlockNoteComponent`
+and the Angular helpers from `@r-zubkov/ngx-blocknote`.
 
 | Binding             | What it does                                                                                          |
 | ------------------- | ----------------------------------------------------------------------------------------------------- |
@@ -62,11 +61,11 @@ import {
   type Signal,
 } from "@angular/core";
 import { bootstrapApplication } from "@angular/platform-browser";
+import { BlockNoteEditor } from "@blocknote/core";
 import { FormattingToolbarExtension } from "@blocknote/core/extensions";
 import {
   injectBlockNoteEditor,
   NgxBlockNoteComponent,
-  NgxBlockNoteEditor,
   toBlockNoteSignal,
 } from "@r-zubkov/ngx-blocknote";
 
@@ -114,7 +113,7 @@ class EditorSelectionStatus implements OnInit {
   `,
 })
 class AppComponent {
-  protected readonly editor = NgxBlockNoteEditor.create({
+  protected readonly editor = BlockNoteEditor.create({
     initialContent: [{ type: "paragraph", content: "Hello BlockNote" }],
   });
   protected readonly editable = signal(true);
@@ -139,11 +138,8 @@ editor and reload the page to see the saved text.
 ```ts
 import { ChangeDetectionStrategy, Component } from "@angular/core";
 import { bootstrapApplication } from "@angular/platform-browser";
-import {
-  NgxBlockNoteComponent,
-  NgxBlockNoteEditor,
-  type PartialBlock,
-} from "@r-zubkov/ngx-blocknote";
+import { BlockNoteEditor, type PartialBlock } from "@blocknote/core";
+import { NgxBlockNoteComponent } from "@r-zubkov/ngx-blocknote";
 
 const storageKey = "ngx-blocknote-draft";
 
@@ -161,7 +157,7 @@ function loadDocument(): PartialBlock[] {
   template: `<ngx-blocknote [editor]="editor" (contentChange)="save()" />`,
 })
 class AppComponent {
-  protected readonly editor = NgxBlockNoteEditor.create({
+  protected readonly editor = BlockNoteEditor.create({
     initialContent: loadDocument(),
   });
 
@@ -213,11 +209,14 @@ import {
   input,
 } from "@angular/core";
 import { bootstrapApplication } from "@angular/platform-browser";
-import { BlockNoteSchema, defaultBlockSpecs } from "@blocknote/core";
+import {
+  BlockNoteEditor,
+  BlockNoteSchema,
+  defaultBlockSpecs,
+} from "@blocknote/core";
 import {
   createAngularBlockSpec,
   NgxBlockNoteComponent,
-  NgxBlockNoteEditor,
   type AngularBlockContext,
 } from "@r-zubkov/ngx-blocknote";
 
@@ -247,7 +246,7 @@ class CalloutBlock {
   template: `<ngx-blocknote [editor]="editor" />`,
 })
 class AppComponent {
-  protected readonly editor = NgxBlockNoteEditor.create({
+  protected readonly editor = BlockNoteEditor.create({
     schema: BlockNoteSchema.create({
       blockSpecs: {
         ...defaultBlockSpecs,
@@ -311,6 +310,7 @@ import {
   input,
 } from "@angular/core";
 import {
+  BlockNoteEditor,
   BlockNoteSchema,
   defaultBlockSpecs,
   defaultInlineContentSpecs,
@@ -321,7 +321,6 @@ import {
   createAngularInlineContentSpec,
   createAngularStyleSpec,
   NgxBlockNoteComponent,
-  NgxBlockNoteEditor,
   type AngularBlockContext,
   type AngularInlineContentContext,
   type AngularStyleContext,
@@ -415,7 +414,7 @@ export function createCustomEditor(environmentInjector: EnvironmentInjector) {
     },
   });
 
-  return NgxBlockNoteEditor.create({
+  return BlockNoteEditor.create({
     schema,
     initialContent: [
       {

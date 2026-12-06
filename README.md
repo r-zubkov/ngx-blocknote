@@ -53,10 +53,8 @@ contains `<app-root></app-root>`.
 ```ts
 import { ChangeDetectionStrategy, Component } from "@angular/core";
 import { bootstrapApplication } from "@angular/platform-browser";
-import {
-  NgxBlockNoteComponent,
-  NgxBlockNoteEditor,
-} from "@r-zubkov/ngx-blocknote";
+import { BlockNoteEditor } from "@blocknote/core";
+import { NgxBlockNoteComponent } from "@r-zubkov/ngx-blocknote";
 
 @Component({
   selector: "app-root",
@@ -65,7 +63,7 @@ import {
   template: `<ngx-blocknote [editor]="editor" />`,
 })
 class AppComponent {
-  protected readonly editor = NgxBlockNoteEditor.create({
+  protected readonly editor = BlockNoteEditor.create({
     initialContent: [{ type: "paragraph", content: "Hello BlockNote" }],
   });
 }

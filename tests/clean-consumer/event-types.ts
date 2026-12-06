@@ -5,11 +5,14 @@ import type {
   Signal,
 } from "@angular/core";
 import {
+  BlockNoteEditor,
   BlockNoteSchema,
   createInlineContentSpec,
   defaultBlockSpecs,
   defaultInlineContentSpecs,
   defaultStyleSpecs,
+  type BlockNoteEditorOptions,
+  type PartialBlock,
   type StyleConfig,
 } from "@blocknote/core";
 import {
@@ -17,7 +20,6 @@ import {
   createAngularInlineContentSpec,
   createAngularStyleSpec,
   injectBlockNoteEditor,
-  NgxBlockNoteEditor,
 } from "@r-zubkov/ngx-blocknote";
 import type {
   AngularBlockContext,
@@ -25,10 +27,8 @@ import type {
   AngularStyleContext,
   NgxBlockNoteChangeEvent,
   NgxBlockNoteComponent,
-  NgxBlockNoteEditorOptions,
   NgxBlockNoteFocusChangeEvent,
   NgxBlockNoteSelectionChangeEvent,
-  PartialBlock,
 } from "@r-zubkov/ngx-blocknote";
 
 type Equal<A, B> =
@@ -38,7 +38,7 @@ type Equal<A, B> =
 type Assert<T extends true> = T;
 type Payload<T> = T extends OutputEmitterRef<infer Event> ? Event : never;
 
-export const defaultEditor = NgxBlockNoteEditor.create();
+export const defaultEditor = BlockNoteEditor.create();
 const schema = BlockNoteSchema.create({
   blockSpecs: { paragraph: defaultBlockSpecs.paragraph },
   inlineContentSpecs: {
@@ -58,9 +58,9 @@ const initialContent: PartialBlock<B, I, S>[] = [
   { type: "paragraph", content: [{ type: "mention", props: {} }] },
 ];
 const options = { schema, initialContent } satisfies Partial<
-  NgxBlockNoteEditorOptions<B, I, S>
+  BlockNoteEditorOptions<B, I, S>
 >;
-export const customEditor = NgxBlockNoteEditor.create(options);
+export const customEditor = BlockNoteEditor.create(options);
 
 type CustomHost = NgxBlockNoteComponent<B, I, S>;
 type DefaultChange = Payload<NgxBlockNoteComponent["contentChange"]>;
