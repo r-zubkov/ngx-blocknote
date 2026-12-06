@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.7 (2026-12-06)
 
 - **Breaking change.** Update these imports from `@r-zubkov/ngx-blocknote` to
   `@blocknote/core`.
