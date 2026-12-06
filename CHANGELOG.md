@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.9 (2026-12-06)
+
+- Fixes release verification by waiting for the npm distribution tag and
+  tarball to appear in the registry metadata pnpm uses before running consumer
+  checks.
+- Runs npm consumer verification in a separate CI job so a failed check can
+  be retried after publication without publishing the version again.
+
 ## 0.1.8 (2026-12-06)
 
 - Adds an Angular UI guide with a working Bold button example and guidance
