@@ -6,6 +6,8 @@
 app. The editor supports text editing in built-in blocks such as paragraphs,
 headings, and lists.
 
+**Important notes**
+
 The formatting toolbar, slash menu (`/`) for inserting blocks, and block side
 menu require a separate UI implementation. You can
 [build your own Angular UI](docs/ui-implementation.md) or choose
@@ -82,7 +84,7 @@ paragraph that says **Hello BlockNote**. Click the paragraph and type to try it.
 
 ## UI implementations
 
-- [Taiga UI][taiga-ui-repo] (in development)
+- [Taiga UI][taiga-ui-repo]
 
 ## Usage guide
 
