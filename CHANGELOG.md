@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.10 (2026-12-16)
+
+- Updates the README to show how to build editor controls with Angular
+  components or install an existing UI implementation.
+- Updates the npm package description to highlight the editor host, signals,
+  and custom Angular renderers.
+
 ## 0.1.9 (2026-12-06)
 
 - Fixes release verification by waiting for the npm distribution tag and
