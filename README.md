@@ -2,16 +2,13 @@
 
 **Angular 22+ adapter for the BlockNote editor engine**
 
-`ngx-blocknote` mounts an editor created with `@blocknote/core` in your Angular
-app. The editor supports text editing in built-in blocks such as paragraphs,
-headings, and lists.
+`ngx-blocknote` hosts the BlockNote editor in Angular and provides the APIs
+for connecting editor controls.
 
-**Important notes**
-
-The formatting toolbar, slash menu (`/`) for inserting blocks, and block side
-menu require a separate UI implementation. You can
-[build your own Angular UI](docs/ui-implementation.md) or choose
-one of the [existing UI implementations](#ui-implementations).
+- **Build your own editor controls.** The [UI guide](docs/ui-implementation.md)
+  shows how to connect your Angular components to the editor.
+- **Use existing editor controls.** See [UI implementations](#ui-implementations)
+  for packages that provide controls for `ngx-blocknote`.
 
 [Quick start](#quick-start) · [UI implementations](#ui-implementations) ·
 [Compatibility](#compatibility) · [Usage guide](docs/usage.md) ·
