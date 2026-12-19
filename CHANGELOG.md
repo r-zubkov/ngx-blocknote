@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.11 (2026-12-20)
 
 - **Breaking change.** Requires BlockNote core `>=0.58.0 <0.59.0`. Applications
   on BlockNote 0.57.x need to upgrade BlockNote core to use this adapter release.
