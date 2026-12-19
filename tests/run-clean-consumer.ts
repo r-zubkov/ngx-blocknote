@@ -198,9 +198,9 @@ try {
   const manifestPath = join(fixture, "package.json");
   const require = createRequire(manifestPath);
   const packedVersions = new Map<string, string>();
-  const { version: releaseVersion } = JSON.parse(
+  const { version: releaseVersion, peerDependencies } = JSON.parse(
     readFileSync("package.json", "utf8"),
-  ) as { version: string };
+  ) as { version: string; peerDependencies: { "@blocknote/core": string } };
 
   if (boundary) {
     const manifest = JSON.parse(readFileSync(manifestPath, "utf8")) as {
@@ -213,7 +213,8 @@ try {
           manifest.dependencies[name] = ">=22.0.0";
         }
       }
-      manifest.dependencies["@blocknote/core"] = "0.57.x";
+      manifest.dependencies["@blocknote/core"] =
+        peerDependencies["@blocknote/core"];
       manifest.dependencies["rxjs"] = "7.x";
       manifest.devDependencies["typescript"] = "6.0.x";
     } else if (boundary === "--min-rxjs") {

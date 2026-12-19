@@ -6,6 +6,9 @@ accumulate, group older work by release or milestone.
 
 ## December 2026
 
+- Updated development and the baseline consumer to BlockNote 0.58.0 and set
+  the peer range to `>=0.58.0 <0.59.0`. Updated browser test assertions for
+  BlockNote's read-only role and live status announcements.
 - Set the Angular peer minimum to 22.0.0. Development and the baseline and
   packed consumers use the same Angular 22.3 versions.
 - Consolidated the initial development notes into repository guidance,

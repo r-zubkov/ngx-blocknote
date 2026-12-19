@@ -197,7 +197,7 @@ test("swaps editors and updates editable state without remounting", async ({
   await expect(editor).toHaveText("Alternate content");
   await swap.click();
   await page.getByRole("button", { name: "Enable editing" }).click();
-  await expect(editor).toBeEditable();
+  await expect(editor).toHaveAttribute("contenteditable", "true");
   await expect(editor).toHaveAttribute("tabindex", "0");
   await release.focus();
   await page.keyboard.press("Tab");

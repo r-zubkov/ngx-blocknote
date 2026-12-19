@@ -103,7 +103,7 @@ Both guides ship with the package in `node_modules/@r-zubkov/ngx-blocknote/docs/
 
 | ngx-blocknote | angular    | `@blocknote/core`  |
 | ------------- | ---------- | ------------------ |
-| `0.1.10`      | `>=22.0.0` | `>=0.57.0 <0.58.0` |
+| `0.1.10`      | `>=22.0.0` | `>=0.58.0 <0.59.0` |
 
 See [Angular’s compatibility guide](https://angular.dev/reference/versions) for
 Node.js and TypeScript requirements.

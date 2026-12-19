@@ -39,8 +39,10 @@ test(
   async ({ page }) => {
     await openPackedApp(page, process.env["PACKED_CONSUMER_BROWSER_DIR"]);
 
-    const editor = page.getByRole("textbox");
-    const lastChange = page.getByRole("status");
+    const editor = page.locator("ngx-blocknote .bn-editor");
+    const lastChange = page
+      .getByRole("status")
+      .filter({ hasText: /^Last change:/ });
     await expect(editor).toHaveAttribute("contenteditable", "true");
     await expect(editor).toHaveText("Hello BlockNote");
     await expect(lastChange).toHaveText("Last change: none");
@@ -95,7 +97,9 @@ test("the packed custom schema hydrates and releases views on route teardown", a
     .getByRole("region", { name: "Grouped blocks" })
     .locator('aside[data-alert="warning"]');
   const countViews = page.getByRole("button", { name: "Count attached views" });
-  const count = page.getByRole("status");
+  const count = page
+    .getByRole("status")
+    .filter({ hasText: /^Attached views:/ });
 
   for (let visit = 0; visit < 10; visit++) {
     if (visit > 0) {
@@ -141,7 +145,9 @@ test("typing in the packed editor does not check the unrelated app shell", async
   // An Angular-handled click verifies the probe before measuring native typing.
   const beforeClick = Number(await app.getAttribute("data-shell-checks"));
   await page.getByRole("button", { name: "Count attached views" }).click();
-  await expect(page.getByRole("status")).toHaveText("Attached views: 5");
+  await expect(
+    page.getByRole("status").filter({ hasText: /^Attached views:/ }),
+  ).toHaveText("Attached views: 5");
   await expect
     .poll(async () => Number(await app.getAttribute("data-shell-checks")))
     .toBeGreaterThan(beforeClick);

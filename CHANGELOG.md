@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Breaking change.** Requires BlockNote core `>=0.58.0 <0.59.0`. Applications
+  on BlockNote 0.57.x need to upgrade BlockNote core to use this adapter release.
+
 ## 0.1.10 (2026-12-16)
 
 - Updates the README to show how to build editor controls with Angular
