@@ -50,7 +50,7 @@ jobs:
       - name: Run Chromium regressions with lockfile versions
         if: matrix.boundary == 'baseline'
         run: pnpm e2e --project=chromium
-      - name: Verify the packed package with lockfile versions
+      - name: Verify one tarball on the minimum and latest supported Angular
         if: matrix.boundary == 'baseline'
         run: pnpm pack:check
       - name: Build and check the latest supported consumer

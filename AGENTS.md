@@ -24,6 +24,8 @@
 
 ## Public documentation
 
+- Keep the README concise and easy to scan. Put detailed explanations and
+  extended examples in `docs/` and link to them from the README when useful.
 - Keep one row for the current package version in the README compatibility
   table. Use lowercase headers and show the Angular and BlockNote peer ranges
   from `package.json`. Record release-specific support changes in `CHANGELOG.md`.

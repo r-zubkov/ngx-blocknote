@@ -35,8 +35,8 @@
     "pack:check": "ng build ngx-blocknote --configuration production && node tests/run-clean-consumer.ts --packed"
   },
   "peerDependencies": {
-    "@angular/common": ">=22.0.0",
-    "@angular/core": ">=22.0.0",
+    "@angular/common": "^22.0.0",
+    "@angular/core": "^22.0.0",
     "@blocknote/core": ">=0.58.0 <0.59.0"
   },
   "exports": {
@@ -48,13 +48,13 @@
   "devDependencies": {
     "@angular/build": "22.3.0",
     "@angular/cli": "22.3.0",
-    "@angular/common": "22.3.2",
-    "@angular/compiler": "22.3.2",
-    "@angular/compiler-cli": "22.3.2",
-    "@angular/core": "22.3.2",
-    "@angular/platform-browser": "22.3.2",
-    "@angular/platform-server": "22.3.2",
-    "@angular/router": "22.3.2",
+    "@angular/common": "22.0.0",
+    "@angular/compiler": "22.0.0",
+    "@angular/compiler-cli": "22.0.0",
+    "@angular/core": "22.0.0",
+    "@angular/platform-browser": "22.0.0",
+    "@angular/platform-server": "22.0.0",
+    "@angular/router": "22.0.0",
     "@angular/ssr": "22.3.0",
     "@blocknote/core": "0.58.0",
     "@eslint/js": "10.0.1",

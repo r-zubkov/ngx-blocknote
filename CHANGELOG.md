@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Builds the adapter with Angular 22.0.0 and declares `^22.0.0` for its Angular
+  peers, so one release covers the Angular 22 major line.
+
 ## 0.1.11 (2026-12-20)
 
 - **Breaking change.** Requires BlockNote core `>=0.58.0 <0.59.0`. Applications

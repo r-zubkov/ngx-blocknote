@@ -7,10 +7,9 @@ with one dependency family so its migrations and regressions can be reviewed
 together.
 
 1. Read the installed or locked version, declared support range, and npm
-   dist-tags and versions. Identify the latest stable version inside the
-   support range and any newer stable version outside it. Use the requested
-   version when given. Otherwise target the newest stable release inside the
-   current range and report any separate compatibility upgrade.
+   dist-tags and versions. Use the requested version when given. For an
+   unversioned request, use the dependency's target below. Identify any peer
+   range change the update requires.
 2. Read upstream release notes for the full version interval, including
    breaking changes and available migration guides. Summarize the proposed
    jumps, the changes that affect the adapter or consumers, and the migrations
@@ -33,34 +32,62 @@ Use the [Angular Update Guide](https://angular.dev/update-guide),
 framework, CLI, compiler, and build tooling on a compatible line. Check Node.js,
 TypeScript, and RxJS before applying CLI migrations.
 
+Support one Angular major by default. For Angular 22, use `^22.0.0` for both
+`@angular/core` and `@angular/common` once the packed consumer passes at both
+ends of the range. For an unversioned update, target the latest stable release
+within the supported major. If two majors are maintained, list each verified
+range explicitly, for example `^22.0.0 || ^23.0.0`.
+
+Build the publishable package in partial compilation mode with the oldest
+supported Angular compiler and a compatible toolchain. The workspace can use
+the latest supported Angular release for development checks.
+
+Keep one implementation across the supported range. If a necessary change makes
+older Angular versions incompatible, reproduce the issue and find the earliest
+compatible version. Raise the peer minimum and build compiler to that version,
+then verify the new minimum and latest supported release. Record the breaking
+support change in the changelog and name the last adapter release compatible
+with the older Angular versions.
+Investigate a failure on the latest Angular release before changing the minimum.
+
 Move one major at a time for an explicitly requested major upgrade and verify
 each step. For each new major, check partial compilation, public schema types,
 dynamic rendering, SSR and hydration, and the packed consumer.
 
 ### BlockNote
 
-Read [BlockNote releases](https://github.com/TypeCellOS/BlockNote/releases) for
+For an unversioned update, target the latest stable BlockNote release. Read
+[BlockNote releases](https://github.com/TypeCellOS/BlockNote/releases) for
 migration notes. Treat a new `0.x` minor as a compatibility upgrade and read
 the intervening minors in order. Check declared exports and types, editor
 lifecycle, extension stores, custom renderers, HTML serialization, and SSR.
-Keep one validated BlockNote minor line by default.
+Keep the peer range within one validated minor line, starting at its lowest
+verified patch. Move the range to the new minor after verification.
 
 ### Verification
 
 - Run `pnpm install --frozen-lockfile`, `pnpm format:check`, `pnpm lint`,
   `pnpm typecheck`, and `pnpm test`. Run `pnpm e2e --project=chromium` and
   `pnpm pack:check` to cover browser behavior and the packed clean consumer.
-- For a BlockNote patch or a changed support range, verify the supported minimum
-  and the proposed version. After `pnpm build`, use `pnpm test:consumer` with
-  the workspace pins, `pnpm test:consumer --min-rxjs` for the minimum RxJS 7
+- For an Angular support change, install the same tarball into a clean Angular
+  app at the minimum version and the latest stable version of each supported
+  major. Run an AOT build and Chromium smoke tests at each version. Resolve the
+  latest version separately within each supported major. For Angular 22,
+  `pnpm pack:check` uses the peer minimum and resolves the newest matching
+  version on each run. CI runs on pull requests, pushes to `main`, and manual
+  dispatch. When a new minor becomes the latest, previous minors remain covered
+  by the peer range. To investigate a specific intermediate version, run
+  `pnpm pack:check 22.2.0`.
+- For a BlockNote patch or a changed BlockNote range, verify the supported
+  minimum and the proposed version. After `pnpm build`, use `pnpm test:consumer`
+  with the workspace pins, `pnpm test:consumer --min-rxjs` for the minimum RxJS 7
   version accepted by the workspace Angular version, and
-  `pnpm test:consumer --latest` for the latest supported consumer. The packed
-  check also uses the workspace versions.
+  `pnpm test:consumer --latest` for a consumer using current versions.
 - When changing support ranges, align `package.json`, the
   [README compatibility table](../README.md#compatibility), the clean-consumer
   manifest, the range settings in [the consumer runner](../tests/run-clean-consumer.ts),
   and CI as applicable. Follow the [public documentation rules](../AGENTS.md#public-documentation).
-  Keep the existing range if the candidate fails and record the compatibility issue.
+  Record any compatibility issue and resolve it before publishing a new range.
 
 ## Prepare an npm release
 
@@ -80,8 +107,9 @@ its selected npm tag. The other tag keeps its previous version.
    notes. Update the version in the README compatibility table and local
    tarball install example. Keep the npm registry install command versionless.
 3. Run the relevant quality checks and `pnpm pack:check`. The latter builds and
-   inspects the tarball, compiles the consumer examples, and exercises the
-   package in Chromium, Firefox, and WebKit. Install browsers if needed with
+   inspects the tarball and compiles the consumer examples at both Angular
+   versions. It runs Chromium at both versions and Firefox and WebKit at the
+   minimum. Install browsers if needed with
    `pnpm exec playwright install chromium firefox webkit`.
 4. Hand off the package name, candidate version, tag, release notes, check
    results, and blockers. The maintainer puts the reviewed candidate on

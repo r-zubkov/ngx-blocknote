@@ -1,6 +1,6 @@
 # ngx-blocknote
 
-**Angular 22+ adapter for the BlockNote editor engine**
+**Angular 22 adapter for the BlockNote editor engine**
 
 `ngx-blocknote` hosts the BlockNote editor in Angular and provides the APIs
 for connecting editor controls.
@@ -101,9 +101,9 @@ Both guides ship with the package in `node_modules/@r-zubkov/ngx-blocknote/docs/
 
 ## Compatibility
 
-| ngx-blocknote | angular    | `@blocknote/core`  |
-| ------------- | ---------- | ------------------ |
-| `0.1.11`      | `>=22.0.0` | `>=0.58.0 <0.59.0` |
+| ngx-blocknote | angular   | `@blocknote/core`  |
+| ------------- | --------- | ------------------ |
+| `0.1.11`      | `^22.0.0` | `>=0.58.0 <0.59.0` |
 
 See [Angular’s compatibility guide](https://angular.dev/reference/versions) for
 Node.js and TypeScript requirements.

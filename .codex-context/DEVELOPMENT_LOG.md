@@ -6,6 +6,10 @@ accumulate, group older work by release or milestone.
 
 ## December 2026
 
+- Set the Angular peer range to `^22.0.0` and switched partial compilation to
+  Angular 22.0.0. The packed consumer uses one tarball to check the minimum and
+  latest supported Angular 22 releases, including peer resolution, AOT builds,
+  editing, and hydration. The workspace CLI remains on 22.3.0.
 - Updated development and the baseline consumer to BlockNote 0.58.0 and set
   the peer range to `>=0.58.0 <0.59.0`. Updated browser test assertions for
   BlockNote's read-only role and live status announcements.
