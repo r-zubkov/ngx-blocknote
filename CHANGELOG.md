@@ -1,9 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.1.12 (2026-12-20)
 
-- Builds the adapter with Angular 22.0.0 and declares `^22.0.0` for its Angular
-  peers, so one release covers the Angular 22 major line.
+- **Breaking change.** The Angular peer range is `^22.0.0` for both
+  `@angular/core` and `@angular/common`. Version `0.1.11` was the last release
+  to declare `>=22.0.0` without an upper bound.
+- Uses Angular 22.0.0 for partial compilation and verifies the packed adapter
+  with the minimum and latest stable Angular 22 versions.
 
 ## 0.1.11 (2026-12-20)
 
