@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 (2026-12-21)
 
 - Builds the package with Angular 22.3.2. Angular upgrades verify the declared
   minimum of Angular 22.0.0 in a clean consumer.

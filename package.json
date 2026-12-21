@@ -1,6 +1,6 @@
 {
   "name": "@r-zubkov/ngx-blocknote",
-  "version": "0.1.12",
+  "version": "0.2.0",
   "description": "Angular adapter for the BlockNote editor engine with an editor host, signals, and support for custom Angular renderers.",
   "license": "MPL-2.0",
   "keywords": [
