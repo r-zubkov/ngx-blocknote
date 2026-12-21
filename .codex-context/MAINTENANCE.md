@@ -28,27 +28,35 @@ together.
 
 Use the [Angular Update Guide](https://angular.dev/update-guide),
 [release notes](https://github.com/angular/angular/releases), and the
-[compatibility table](https://angular.dev/reference/versions). Keep Angular
-framework, CLI, compiler, and build tooling on a compatible line. Check Node.js,
+[compatibility table](https://angular.dev/reference/versions). Pin workspace
+Angular packages, including the framework, compiler, CLI, Build, and SSR, to
+one version. For an unversioned update, choose the newest stable version
+published for all of them within the supported major. Check Node.js,
 TypeScript, and RxJS before applying CLI migrations.
 
-Support one Angular major by default. For Angular 22, use `^22.0.0` for both
-`@angular/core` and `@angular/common` once the packed consumer passes at both
-ends of the range. For an unversioned update, target the latest stable release
-within the supported major. If two majors are maintained, list each verified
-range explicitly, for example `^22.0.0 || ^23.0.0`.
+Support one Angular major by default. The `@angular/core` and `@angular/common`
+peer ranges record the verified minimum for that major. Angular 22 starts at
+`^22.0.0`. If two majors are maintained, list each verified range explicitly,
+for example `^22.0.0 || ^23.0.0`.
 
-Build the publishable package in partial compilation mode with the oldest
-supported Angular compiler and a compatible toolchain. The workspace can use
-the latest supported Angular release for development checks.
+1. Before updating Angular, read the minimum declared in `peerDependencies`.
+2. Update the workspace pins and build the package in partial compilation mode
+   with the updated workspace compiler. Run the normal checks on that version.
+3. Run `pnpm pack:check --min-angular` against the recorded minimum in one clean
+   consumer. Keep the peer range when the consumer passes its AOT build and
+   browser checks. The packaging check uses the workspace version by default
+   in CI and for releases.
+4. If the check fails, distinguish a consumer API or compiler incompatibility
+   from a general regression or environment failure. For confirmed version
+   incompatibility, use `pnpm pack:check <angular-version>` to find the earliest
+   compatible stable release. Raise both peer minima to that version, update
+   the README, and rerun `pnpm pack:check --min-angular`. Record the breaking
+   support change in the changelog and name the last compatible adapter release.
 
-Keep one implementation across the supported range. If a necessary change makes
-older Angular versions incompatible, reproduce the issue and find the earliest
-compatible version. Raise the peer minimum and build compiler to that version,
-then verify the new minimum and latest supported release. Record the breaking
-support change in the changelog and name the last adapter release compatible
-with the older Angular versions.
-Investigate a failure on the latest Angular release before changing the minimum.
+Angular's upstream guidance requires the consumer to use an Angular version at
+least as recent as the library's build version. The minimum-version check
+verifies this project's support for earlier versions of the same major.
+[Angular library version compatibility](https://angular.dev/tools/libraries/creating-libraries#ensuring-library-version-compatibility)
 
 Move one major at a time for an explicitly requested major upgrade and verify
 each step. For each new major, check partial compilation, public schema types,
@@ -67,22 +75,15 @@ verified patch. Move the range to the new minor after verification.
 ### Verification
 
 - Run `pnpm install --frozen-lockfile`, `pnpm format:check`, `pnpm lint`,
-  `pnpm typecheck`, and `pnpm test`. Run `pnpm e2e --project=chromium` and
-  `pnpm pack:check` to cover browser behavior and the packed clean consumer.
-- For an Angular support change, install the same tarball into a clean Angular
-  app at the minimum version and the latest stable version of each supported
-  major. Run an AOT build and Chromium smoke tests at each version. Resolve the
-  latest version separately within each supported major. For Angular 22,
-  `pnpm pack:check` uses the peer minimum and resolves the newest matching
-  version on each run. CI runs on pull requests, pushes to `main`, and manual
-  dispatch. When a new minor becomes the latest, previous minors remain covered
-  by the peer range. To investigate a specific intermediate version, run
-  `pnpm pack:check 22.2.0`.
+  `pnpm typecheck`, `pnpm test`, and `pnpm e2e --project=chromium`. For Angular
+  updates and peer minimum changes, run `pnpm pack:check --min-angular`.
+  For other packaging changes and releases, run `pnpm pack:check`.
 - For a BlockNote patch or a changed BlockNote range, verify the supported
   minimum and the proposed version. After `pnpm build`, use `pnpm test:consumer`
   with the workspace pins, `pnpm test:consumer --min-rxjs` for the minimum RxJS 7
   version accepted by the workspace Angular version, and
-  `pnpm test:consumer --latest` for a consumer using current versions.
+  `pnpm test:consumer --latest` for a consumer using the latest supported
+  BlockNote, RxJS, and TypeScript versions with the workspace Angular version.
 - When changing support ranges, align `package.json`, the
   [README compatibility table](../README.md#compatibility), the clean-consumer
   manifest, the range settings in [the consumer runner](../tests/run-clean-consumer.ts),
@@ -107,10 +108,9 @@ its selected npm tag. The other tag keeps its previous version.
    notes. Update the version in the README compatibility table and local
    tarball install example. Keep the npm registry install command versionless.
 3. Run the relevant quality checks and `pnpm pack:check`. The latter builds and
-   inspects the tarball and compiles the consumer examples at both Angular
-   versions. It runs Chromium at both versions and Firefox and WebKit at the
-   minimum. Install browsers if needed with
-   `pnpm exec playwright install chromium firefox webkit`.
+   inspects the tarball, compiles the consumer examples with the workspace
+   Angular version, and runs Chromium, Firefox, and WebKit. Install browsers if
+   needed with `pnpm exec playwright install chromium firefox webkit`.
 4. Hand off the package name, candidate version, tag, release notes, check
    results, and blockers. The maintainer puts the reviewed candidate on
    `main` and runs **Publish to npm** in GitHub Actions.

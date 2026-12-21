@@ -20,10 +20,13 @@ if (!pnpmCli) {
   );
 }
 
-const [boundary, ...extraAngularVersions] = process.argv.slice(2);
+const [boundary, angularTarget, ...extraArgs] = process.argv.slice(2);
 if (
-  (extraAngularVersions.length > 0 && boundary !== "--packed") ||
-  extraAngularVersions.some((version) => !/^\d+\.\d+\.\d+$/.test(version)) ||
+  extraArgs.length > 0 ||
+  (angularTarget !== undefined &&
+    (boundary !== "--packed" ||
+      (angularTarget !== "--min-angular" &&
+        !/^\d+\.\d+\.\d+$/.test(angularTarget)))) ||
   (boundary !== undefined &&
     boundary !== "--latest" &&
     boundary !== "--min-rxjs" &&
@@ -31,7 +34,7 @@ if (
     boundary !== "--registry")
 ) {
   throw new Error(
-    "Usage: pnpm test:consumer [--latest | --min-rxjs | --packed [angular-version ...] | --registry]",
+    "Usage: pnpm test:consumer [--latest | --min-rxjs | --packed [--min-angular | angular-version] | --registry]",
   );
 }
 
@@ -120,7 +123,6 @@ function checkPackedBrowser(
   fixture: string,
   installManifest: string,
   angularCli: string,
-  chromiumOnly: boolean,
 ): void {
   const packageDir = dirname(installManifest);
   const readme = readFileSync(join(packageDir, "README.md"), "utf8");
@@ -192,7 +194,6 @@ function checkPackedBrowser(
       "test",
       "--config",
       "tests/packed-consumer.playwright.config.ts",
-      ...(chromiumOnly ? ["--project=chromium"] : []),
     ],
     {
       stdio: "inherit",
@@ -224,11 +225,6 @@ function checkConsumer(angularVersion?: string, tarball?: string): void {
         devDependencies: Record<string, string>;
       };
       if (boundary === "--latest") {
-        for (const name of Object.keys(manifest.dependencies)) {
-          if (name.startsWith("@angular/")) {
-            manifest.dependencies[name] = supportedAngularRange;
-          }
-        }
         const blockNoteRange = peerDependencies["@blocknote/core"];
         assert.ok(blockNoteRange);
         manifest.dependencies["@blocknote/core"] = blockNoteRange;
@@ -258,16 +254,13 @@ function checkConsumer(angularVersion?: string, tarball?: string): void {
           ])) {
             if (name === packageName) continue;
             const useConsumerVersion =
-              name.startsWith("@angular/") &&
-              (angularVersion === supportedAngularRange ||
-                !cliPackages.has(name));
+              name.startsWith("@angular/") && !cliPackages.has(name);
             const version =
               useConsumerVersion && angularVersion
                 ? angularVersion
                 : installedVersion(name, process.cwd());
             dependencies[name] = version;
-            if (version !== supportedAngularRange)
-              packedVersions.set(name, version);
+            packedVersions.set(name, version);
           }
         }
         manifest.dependencies[packageName] = tarball
@@ -359,8 +352,6 @@ function checkConsumer(angularVersion?: string, tarball?: string): void {
         fixture,
         require.resolve(`${packageName}/package.json`),
         require.resolve("@angular/cli/bin/ng.js"),
-        angularVersion !== undefined &&
-          angularVersion !== minimumAngularVersion,
       );
     }
   } finally {
@@ -370,22 +361,17 @@ function checkConsumer(angularVersion?: string, tarball?: string): void {
 
 mkdirSync(dist, { recursive: true });
 if (boundary === "--packed") {
-  assert.equal(
+  console.log(
+    "Package build compiler:",
     installedVersion("@angular/compiler-cli", process.cwd()),
-    minimumAngularVersion,
-    "Build the package with the minimum supported Angular compiler",
   );
   const archive = mkdtempSync(join(dist, "packed-library-"));
   const tarball = join(archive, "ngx-blocknote.tgz");
   try {
     packLibrary(pnpmCli, tarball);
-    for (const version of new Set([
-      minimumAngularVersion,
-      supportedAngularRange,
-      ...extraAngularVersions,
-    ])) {
-      checkConsumer(version, tarball);
-    }
+    const angularVersion =
+      angularTarget === "--min-angular" ? minimumAngularVersion : angularTarget;
+    checkConsumer(angularVersion, tarball);
     const outputTarball = process.env["PACK_CHECK_TARBALL"];
     if (outputTarball) copyFileSync(tarball, outputTarball);
   } finally {

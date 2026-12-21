@@ -6,6 +6,9 @@ accumulate, group older work by release or milestone.
 
 ## December 2026
 
+- Aligned all workspace Angular packages at 22.3.2. CI and releases check the
+  packed library on the workspace version. Angular updates use
+  `pnpm pack:check --min-angular` to verify the declared peer minimum.
 - Set the Angular peer range to `^22.0.0` and switched partial compilation to
   Angular 22.0.0. The packed consumer uses one tarball to check the minimum and
   latest supported Angular 22 releases, including peer resolution, AOT builds,

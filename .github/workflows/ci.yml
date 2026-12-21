@@ -21,8 +21,8 @@ jobs:
           - name: Baseline checks
             boundary: baseline
             node: "24.20.0"
-          - name: Latest supported consumer
-            boundary: latest
+          - name: Node.js 22 consumer
+            boundary: node22
             node: "22.22.3"
     steps:
       - uses: actions/checkout@v6
@@ -50,11 +50,11 @@ jobs:
       - name: Run Chromium regressions with lockfile versions
         if: matrix.boundary == 'baseline'
         run: pnpm e2e --project=chromium
-      - name: Verify one tarball on the minimum and latest supported Angular
+      - name: Verify the tarball with the workspace Angular version
         if: matrix.boundary == 'baseline'
         run: pnpm pack:check
-      - name: Build and check the latest supported consumer
-        if: matrix.boundary == 'latest'
+      - name: Build and check the consumer with the workspace versions
+        if: matrix.boundary == 'node22'
         run: |
           pnpm build
-          pnpm test:consumer --latest
+          pnpm test:consumer

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Builds the package with Angular 22.3.2. Angular upgrades verify the declared
+  minimum of Angular 22.0.0 in a clean consumer.
+
 ## 0.1.12 (2026-12-20)
 
 - **Breaking change.** The Angular peer range is `^22.0.0` for both
