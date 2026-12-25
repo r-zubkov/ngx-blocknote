@@ -34,6 +34,8 @@
 
 ## Repository map
 
+- [Roadmap](.codex-context/ROADMAP.md) tracks product priorities, proposed
+  milestones, and readiness criteria for 1.0.
 - [Architecture](.codex-context/ARCHITECTURE.md) covers the editor host,
   renderer lifecycle, and packaging boundaries.
 - [Maintenance](.codex-context/MAINTENANCE.md) covers dependency updates and
