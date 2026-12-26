@@ -69,6 +69,11 @@ For an unversioned update, target the latest stable BlockNote release. Read
 migration notes. Treat a new `0.x` minor as a compatibility upgrade and read
 the intervening minors in order. Check declared exports and types, editor
 lifecycle, extension stores, custom renderers, HTML serialization, and SSR.
+Verify that documented APIs, examples, and integration guidance match the
+target BlockNote version, including extension stores, method signatures,
+and return types.
+Update versioned BlockNote source links in `docs/` to the target release
+and verify that each link and line range points to the intended code.
 Keep the peer range within one validated minor line, starting at its lowest
 verified patch. Move the range to the new minor after verification.
 
