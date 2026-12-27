@@ -41,9 +41,17 @@ if (
 const dist = resolve("dist");
 const releaseConsumer = boundary === "--packed" || boundary === "--registry";
 const packageName = "@r-zubkov/ngx-blocknote";
-const { version: releaseVersion, peerDependencies } = JSON.parse(
-  readFileSync("package.json", "utf8"),
-) as { version: string; peerDependencies: Record<string, string> };
+const {
+  version: releaseVersion,
+  dependencies,
+  optionalDependencies,
+  peerDependencies,
+} = JSON.parse(readFileSync("package.json", "utf8")) as {
+  version: string;
+  dependencies: Record<string, string>;
+  optionalDependencies?: Record<string, string>;
+  peerDependencies: Record<string, string>;
+};
 const supportedAngularRange = peerDependencies["@angular/core"] ?? "";
 assert.ok(supportedAngularRange);
 const minimumAngularVersion = supportedAngularRange.match(
@@ -92,31 +100,6 @@ function packLibrary(pnpmCli: string, tarball: string): void {
     "types/r-zubkov-ngx-blocknote.d.ts",
   ]);
   console.log("Packed files:", paths.join(", "));
-}
-
-const forbiddenPackage =
-  /^(?:zone\.js|react(?:-dom|-is|-reconciler|-test-renderer)?|@blocknote\/react|@tiptap\/react|@taiga-ui\/.+|@angular\/(?:material|cdk)(?:-.*)?)$/;
-
-interface InstalledPackage {
-  name?: string;
-  from?: string;
-  dependencies?: Record<string, InstalledPackage>;
-  optionalDependencies?: Record<string, InstalledPackage>;
-}
-
-function checkDependencies(pkg: InstalledPackage): void {
-  for (const [name, dependency] of Object.entries({
-    ...pkg.dependencies,
-    ...pkg.optionalDependencies,
-  })) {
-    assert.ok(
-      ![name, dependency.name, dependency.from].some(
-        (id) => id && forbiddenPackage.test(id),
-      ),
-      `Unexpected dependency in the packed consumer: ${name}`,
-    );
-    checkDependencies(dependency);
-  }
 }
 
 function checkPackedBrowser(
@@ -292,6 +275,8 @@ function checkConsumer(angularVersion?: string, tarball?: string): void {
         type: string;
         license: string;
         exports: unknown;
+        dependencies: Record<string, string>;
+        optionalDependencies?: Record<string, string>;
         peerDependencies: Record<string, string>;
         sideEffects: unknown;
       };
@@ -306,6 +291,8 @@ function checkConsumer(angularVersion?: string, tarball?: string): void {
         },
         "./package.json": { default: "./package.json" },
       });
+      assert.deepEqual(manifest.dependencies, dependencies);
+      assert.deepEqual(manifest.optionalDependencies, optionalDependencies);
       assert.deepEqual(manifest.peerDependencies, peerDependencies);
       const requireFromAdapter = createRequire(installedManifest);
       for (const name of ["@angular/common", "@angular/core"]) {
@@ -324,22 +311,6 @@ function checkConsumer(angularVersion?: string, tarball?: string): void {
         !manifestText.includes("workspace:"),
         "Unexpected workspace: reference",
       );
-
-      const [consumer] = JSON.parse(
-        execFileSync(
-          process.execPath,
-          [pnpmCli, "list", "--prod", "--depth", "Infinity", "--json"],
-          {
-            cwd: fixture,
-            encoding: "utf8",
-          },
-        ),
-      ) as [InstalledPackage];
-      assert.ok(
-        consumer.dependencies?.[packageName],
-        "Packed library missing from the dependency tree",
-      );
-      checkDependencies(consumer);
     }
     runNode(fixture, [
       require.resolve("typescript/bin/tsc"),

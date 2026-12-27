@@ -23,7 +23,8 @@ checks passed, failed or remain unverified.
   standard paragraphs with and without the host.
 - [x] Add opt-in store switching and verify the subscription lifecycle in
   [the 0.3.0 milestone](#030--reactive-api).
-- [ ] Try the new overload with the Taiga UI toolbar and evaluate selectors.
+- [ ] Resolve the Firefox startup failure and rerun `pnpm pack:check` before
+  preparing the 0.3.0 release.
 
 ## Before 1.0.0
 
@@ -38,10 +39,6 @@ checks passed, failed or remain unverified.
   helper on the active store and zero on the previous one. A missing extension
   must clear stale state. Destroying the injector must release all subscriptions
   owned by the helper.
-- [ ] Validate switching with the Taiga UI toolbar. Try typed selectors for the
-  [Bold button](../docs/ui-implementation.md#connect-a-bold-button) and
-  current block if they simplify the controls. Verify that unrelated events
-  skip recomputation.
 
 ### 0.4.0 • Performance and reliability
 
@@ -92,10 +89,9 @@ checks passed, failed or remain unverified.
 - [ ] Reload mixed BlockNote JSON in a fresh editor with the same schema.
       Verify content, nesting, custom properties and styles. Confirm that
       hydration mounts the editor once.
-- [ ] Validate the quick start and try the candidate in an app using
-      [ngx-blocknote-taiga-ui](https://github.com/r-zubkov/ngx-blocknote-taiga-ui).
-      Edit A, switch to B, edit B and return to A. Check both documents and
-      confirm the toolbar reflects and controls only the active editor.
+- [ ] Validate the quick start. In the adapter's browser fixture, edit A,
+      switch to B, edit B and return to A. Check both documents and confirm
+      that the host emits events only for the active editor.
 - [ ] Review prerelease feedback and compare performance with the baseline.
       Record the browser scenarios tested, any gaps and known limitations.
 

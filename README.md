@@ -3,20 +3,21 @@
 **Angular 22+ adapter for the BlockNote editor engine**
 
 Integrate BlockNote into your Angular application with support for signals and
-custom renderers. Add a UI package for toolbars, menus, and other editor
-controls, or build your own.
+custom renderers. Add toolbars and menus with a UI package or build your own.
 
-[Quick start](#quick-start) · [UI packages](#ui-packages) ·
+[Quick start](#quick-start) · [UI components](#ui-components) ·
 [Compatibility](#compatibility) · [Usage guide](docs/usage.md) ·
 [Development](#development)
 
-## UI packages
+## UI components
 
-- **[Taiga UI][taiga-ui-repo]** provides a formatting toolbar, slash menu,
-  block insertion menu, link editing, and more.
+By default, the editor comes without toolbars or menus.
 
-You can also build your own editor controls with Angular components and the UI
-library of your choice. See the [UI guide](docs/ui-implementation.md).
+Install the **[Taiga UI integration][taiga-ui-repo]** to add a formatting
+toolbar, slash menu, block insertion menu, link editing, and more.
+
+You can also build your own UI components with the Angular component library
+of your choice. See the [UI guide](docs/ui-implementation.md).
 
 ## Quick start
 
