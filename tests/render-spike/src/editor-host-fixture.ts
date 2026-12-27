@@ -41,7 +41,10 @@ class EditorContextProbe {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div role="toolbar" aria-label="Formatting">
-      <output>{{ editor().document[0]?.id }}: {{ visible() }}</output>
+      <output data-testid="fixed"
+        >{{ editor().document[0]?.id }}: {{ fixed() }}</output
+      >
+      <output data-testid="active">{{ visible() }}</output>
     </div>
   `,
 })
@@ -51,8 +54,12 @@ class EditorToolbar {
     typeof schema.inlineContentSchema,
     typeof schema.styleSchema
   >();
-  protected readonly visible = toBlockNoteSignal(
+  protected readonly fixed = toBlockNoteSignal(
     this.editor().getExtension(FormattingToolbarExtension)!.store,
+    { selector: (show) => show },
+  );
+  protected readonly visible = toBlockNoteSignal(
+    () => this.editor().getExtension(FormattingToolbarExtension)?.store,
     { selector: (show) => show },
   );
 }

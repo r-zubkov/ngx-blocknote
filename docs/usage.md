@@ -43,8 +43,13 @@ style schema types. Use `.ngx-blocknote` to style the Angular host and
 - Use `toBlockNoteSignal(store, { selector, equal, injector })` to read an
   extension store as a signal. It reads the initial value synchronously and
   uses `Object.is` by default. Pass an `injector` to set the cleanup scope
-  explicitly or to call the helper outside an injection context. If you swap
-  editors, scope each store subscription to a component instance for that editor.
+  explicitly or to call the helper outside an injection context.
+- To keep controls mounted across editor swaps, pass a signal or a getter
+  such as `() => editor().getExtension(FormattingToolbarExtension)?.store`.
+  The first read after a swap selects the new store's current state. A missing
+  store yields `undefined`. An Angular effect moves the subscription when it
+  runs and releases it on destruction. Use an injector from the Angular app
+  for this form. See [switching editors](ui-implementation.md#switch-between-editors).
 
 ### Example with events and a store signal
 
@@ -55,11 +60,7 @@ focus state, and the formatting toolbar extension’s visibility.
 import {
   ChangeDetectionStrategy,
   Component,
-  inject,
-  Injector,
   signal,
-  type OnInit,
-  type Signal,
 } from "@angular/core";
 import { bootstrapApplication } from "@angular/platform-browser";
 import { BlockNoteEditor } from "@blocknote/core";
@@ -73,22 +74,14 @@ import {
 @Component({
   selector: "editor-selection-status",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<p>Formatting toolbar requested: {{ toolbarVisible?.() ?? false }}</p>`,
+  template: `<p>Formatting toolbar requested: {{ toolbarVisible() ?? false }}</p>`,
 })
-class EditorSelectionStatus implements OnInit {
+class EditorSelectionStatus {
   private readonly editor = injectBlockNoteEditor();
-  private readonly injector = inject(Injector);
-  protected toolbarVisible?: Signal<boolean>;
-
-  ngOnInit(): void {
-    const toolbar = this.editor().getExtension(FormattingToolbarExtension);
-    if (toolbar) {
-      this.toolbarVisible = toBlockNoteSignal(toolbar.store, {
-        injector: this.injector,
-        selector: (visible) => visible,
-      });
-    }
-  }
+  protected readonly toolbarVisible = toBlockNoteSignal(
+    () => this.editor().getExtension(FormattingToolbarExtension)?.store,
+    { selector: (visible) => visible },
+  );
 }
 
 @Component({

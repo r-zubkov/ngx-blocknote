@@ -126,46 +126,36 @@ cleans up the subscription when that scope is destroyed.
 ## Switch between editors
 
 `injectBlockNoteEditor()` follows the host's `[editor]` input.
-`toBlockNoteSignal()` stays subscribed to the store you passed in.
-Choose how long the controls should live.
+Pass a store directly to `toBlockNoteSignal()` for a fixed subscription.
+Pass a getter that reads the editor signal to follow its current store.
 
 **Keep the controls mounted.** Use this as `src/main.ts` with the quick
 start styles. The status component stays mounted while you switch documents.
-Its Angular `effect` reads the current store and registers the unsubscribe
-function with `onCleanup`. Angular calls it before the effect runs again
-and when the component is destroyed.
+The helper reads the current value on demand and uses an Angular effect
+to move the subscription when the store changes.
 
 ```ts
-import { ChangeDetectionStrategy, Component, effect, signal } from "@angular/core";
+import { ChangeDetectionStrategy, Component, signal } from "@angular/core";
 import { bootstrapApplication } from "@angular/platform-browser";
 import { BlockNoteEditor } from "@blocknote/core";
 import { FormattingToolbarExtension } from "@blocknote/core/extensions";
 import {
   injectBlockNoteEditor,
   NgxBlockNoteComponent,
+  toBlockNoteSignal,
 } from "@r-zubkov/ngx-blocknote";
 
 @Component({
   selector: "editor-selection-status",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<p>Formatting toolbar requested: {{ visible() }}</p>`,
+  template: `<p>Formatting toolbar requested: {{ visible() ?? false }}</p>`,
 })
 class EditorSelectionStatus {
   private readonly editor = injectBlockNoteEditor();
-  protected readonly visible = signal(false);
-
-  constructor() {
-    effect((onCleanup) => {
-      const store = this.editor().getExtension(FormattingToolbarExtension)?.store;
-      this.visible.set(store?.state ?? false);
-      if (store) {
-        const unsubscribe = store.subscribe(({ currentVal }) => {
-          this.visible.set(currentVal);
-        });
-        onCleanup(unsubscribe);
-      }
-    });
-  }
+  protected readonly visible = toBlockNoteSignal(
+    () => this.editor().getExtension(FormattingToolbarExtension)?.store,
+    { selector: (show) => show },
+  );
 }
 
 @Component({
@@ -195,12 +185,12 @@ bootstrapApplication(AppComponent).catch(console.error);
 
 Edit A, switch to B, select a word, then return to A. The status follows
 the selection in the active editor. If B has no formatting extension,
-the status resets to `false`. Switching works even when both stores start
-with the same value because the effect tracks editor identity.
+the signal yields `undefined` and the template displays `false`. The effect
+tracks store identity, so switching works even when both stores start
+with the same value.
 
-**Recreate the controls.** If the controls can reset on each switch, use
-the [`EditorSelectionStatus` that calls `toBlockNoteSignal()`](usage.md#example-with-events-and-a-store-signal)
-instead. Inside the host, wrap that component in a one-item `@for` keyed
+**Recreate the controls.** To reset local state on each switch, wrap
+the component in a one-item `@for` keyed
 by editor identity. Angular destroys the previous component and its store
 subscription together.
 

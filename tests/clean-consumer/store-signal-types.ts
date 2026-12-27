@@ -10,3 +10,13 @@ const count = toBlockNoteSignal(store, {
   selector: (state) => state.count,
 });
 export const countSignal: Signal<number> = count;
+
+declare const current: Signal<typeof store | undefined>;
+export const optionalCount: Signal<number | undefined> = toBlockNoteSignal(
+  current,
+  { injector, selector: (state) => state.count },
+);
+export const requiredCount: Signal<number> = toBlockNoteSignal(() => store, {
+  injector,
+  selector: (state) => state.count,
+});

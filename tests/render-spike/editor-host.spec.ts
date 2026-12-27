@@ -51,23 +51,29 @@ test("resolves the nearest editor and follows its input on swap", async ({
   await expect(inner).toHaveText("nested");
 });
 
-test("a mounted toolbar follows the editor but keeps its fixed store", async ({
+test("a mounted toolbar follows the active store and keeps its fixed store", async ({
   page,
 }) => {
   await page.goto("/?editor-host&toolbar");
   const toolbar = page.getByRole("toolbar", { name: "Formatting" });
-  await expect(toolbar).toHaveText("original: false");
+  const fixed = toolbar.getByTestId("fixed");
+  const active = toolbar.getByTestId("active");
+  await expect(fixed).toHaveText("original: false");
+  await expect(active).toHaveText("false");
   const initialToolbar = await toolbar.elementHandle();
 
   await page.getByRole("button", { name: "Use alternate" }).click();
-  await expect(toolbar).toHaveText("alternate: false");
-  await page.getByRole("button", { name: "Show alternate formatting" }).click();
-  await expect(toolbar).toHaveText("alternate: false");
+  await expect(fixed).toHaveText("alternate: false");
+  await expect(active).toHaveText("false");
   await page.getByRole("button", { name: "Show original formatting" }).click();
-  await expect(toolbar).toHaveText("alternate: true");
+  await expect(fixed).toHaveText("alternate: true");
+  await expect(active).toHaveText("false");
+  await page.getByRole("button", { name: "Show alternate formatting" }).click();
+  await expect(active).toHaveText("true");
 
   await page.getByRole("button", { name: "Use original" }).click();
-  await expect(toolbar).toHaveText("original: true");
+  await expect(fixed).toHaveText("original: true");
+  await expect(active).toHaveText("true");
   expect(await initialToolbar.evaluate((element) => element.isConnected)).toBe(
     true,
   );

@@ -21,23 +21,24 @@ checks passed, failed or remain unverified.
 - [x] Record the [0.2.0 baseline](DEVELOPMENT_LOG.md#performance-baseline-for-020)
   for 500 blocks. Compare DOM and Angular blocks in the same host and
   standard paragraphs with and without the host.
-- [ ] Add opt-in store switching and verify the subscription lifecycle in
+- [x] Add opt-in store switching and verify the subscription lifecycle in
   [the 0.3.0 milestone](#030--reactive-api).
+- [ ] Try the new overload with the Taiga UI toolbar and evaluate selectors.
 
 ## Before 1.0.0
 
 ### 0.3.0 • Reactive API
 
-- Preserve `toBlockNoteSignal(store, options)` for a fixed store. Add an
-  opt-in way to follow a changing store. Test A → B → A
-  while the toolbar stays mounted. Even when A and B have equal selected
-  values, only the active store may drive subsequent updates.
-- Extend the [store tests](../tests/browser/store-signal.spec.ts). Read the
+- [x] Preserve `toBlockNoteSignal(store, options)` for a fixed store. Pass a
+  getter to follow a changing store. Test A → B → A while the toolbar
+  stays mounted. Even when A and B have equal selected values, only the
+  active store may drive subsequent updates.
+- [x] Extend the [store tests](../tests/browser/store-signal.spec.ts). Read the
   new value without waiting for a store event. Count one subscription per
   helper on the active store and zero on the previous one. A missing extension
   must clear stale state. Destroying the injector must release all subscriptions
   owned by the helper.
-- Validate switching with the Taiga UI toolbar. Try typed selectors for the
+- [ ] Validate switching with the Taiga UI toolbar. Try typed selectors for the
   [Bold button](../docs/ui-implementation.md#connect-a-bold-button) and
   current block if they simplify the controls. Verify that unrelated events
   skip recomputation.

@@ -4,6 +4,20 @@ Record significant completed work newest first. Keep recent entries specific,
 including the outcome and a commit or CI reference when it helps. As entries
 accumulate, group older work by release or milestone.
 
+## Reactive API for 0.3.0
+
+- Added a getter overload to `toBlockNoteSignal`. Reads select the current
+  store's state immediately. An Angular effect moves the subscription and
+  releases it on destruction. A missing store yields `undefined`.
+- Verified A → B → A with a mounted toolbar and equal initial values.
+  The store tests cover listener counts, missing stores and equality.
+  Formatting, lint, type checks, `pnpm test` and all 11 Chromium end-to-end
+  tests passed.
+- `pnpm pack:check` built the documentation examples and passed four Chromium
+  tests and one WebKit test. Firefox crashed on tab creation in both runs.
+  A standalone Playwright launch reproduced the crash on an empty page.
+  The Firefox check remains open.
+
 ## Performance baseline for 0.2.0
 
 On December 27, 2026, two production runs used Angular 22.3.2, BlockNote
