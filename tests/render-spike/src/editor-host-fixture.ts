@@ -12,9 +12,11 @@ import {
   BlockNoteSchema,
   defaultBlockSpecs,
 } from "@blocknote/core";
+import { FormattingToolbarExtension } from "@blocknote/core/extensions";
 import {
   injectBlockNoteEditor,
   NgxBlockNoteComponent,
+  toBlockNoteSignal,
 } from "@r-zubkov/ngx-blocknote";
 
 const schema = BlockNoteSchema.create({
@@ -35,8 +37,29 @@ class EditorContextProbe {
 }
 
 @Component({
+  selector: "editor-toolbar",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div role="toolbar" aria-label="Formatting">
+      <output>{{ editor().document[0]?.id }}: {{ visible() }}</output>
+    </div>
+  `,
+})
+class EditorToolbar {
+  protected readonly editor = injectBlockNoteEditor<
+    typeof schema.blockSchema,
+    typeof schema.inlineContentSchema,
+    typeof schema.styleSchema
+  >();
+  protected readonly visible = toBlockNoteSignal(
+    this.editor().getExtension(FormattingToolbarExtension)!.store,
+    { selector: (show) => show },
+  );
+}
+
+@Component({
   selector: "render-spike-root",
-  imports: [NgxBlockNoteComponent, EditorContextProbe],
+  imports: [NgxBlockNoteComponent, EditorContextProbe, EditorToolbar],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <button type="button" (click)="mounted.set(!mounted())">
@@ -46,6 +69,17 @@ class EditorContextProbe {
       Use alternate
     </button>
     <button type="button" (click)="editOriginal()">Edit original</button>
+    @if (showToolbar) {
+      <button type="button" (click)="useAlternate.set(false)">
+        Use original
+      </button>
+      <button type="button" (click)="showFormatting(original)">
+        Show original formatting
+      </button>
+      <button type="button" (click)="showFormatting(alternate)">
+        Show alternate formatting
+      </button>
+    }
     <button type="button" (click)="editable.set(true)">Enable editing</button>
     <button type="button" (click)="editable.set(false)">Disable editing</button>
     <button type="button" (click)="editable.set(undefined)">
@@ -59,6 +93,9 @@ class EditorContextProbe {
         (selectionChange)="recordSelection($event.editor)"
         (focusChange)="recordFocus($event.editor, $event.focused, $event.event)"
       >
+        @if (showToolbar) {
+          <editor-toolbar />
+        }
         @if (nestedEditor; as nested) {
           <editor-context-probe data-testid="outer-context" />
           <ngx-blocknote [editor]="nested">
@@ -85,6 +122,9 @@ class EditorContextProbe {
   `,
 })
 class EditorHostFixture {
+  protected readonly showToolbar = new URLSearchParams(location.search).has(
+    "toolbar",
+  );
   protected readonly mounted = signal(true);
   protected readonly mounts = signal(0);
   protected readonly unmounts = signal(0);
@@ -107,13 +147,13 @@ class EditorHostFixture {
         ],
       })
     : undefined;
-  private readonly original = BlockNoteEditor.create({
+  protected readonly original = BlockNoteEditor.create({
     schema,
     initialContent: [
       { id: "original", type: "paragraph", content: "Caller-owned content" },
     ],
   });
-  private readonly alternate = BlockNoteEditor.create({
+  protected readonly alternate = BlockNoteEditor.create({
     schema,
     initialContent: [
       { id: "alternate", type: "paragraph", content: "Alternate content" },
@@ -170,6 +210,10 @@ class EditorHostFixture {
         }),
       );
     }
+  }
+
+  protected showFormatting(editor: typeof this.original): void {
+    editor.getExtension(FormattingToolbarExtension)!.store.setState(true);
   }
 
   protected editOriginal(): void {

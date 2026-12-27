@@ -4,8 +4,45 @@ Record significant completed work newest first. Keep recent entries specific,
 including the outcome and a commit or CI reference when it helps. As entries
 accumulate, group older work by release or milestone.
 
+## Performance baseline for 0.2.0
+
+On December 27, 2026, two production runs used Angular 22.3.2, BlockNote
+0.58.0 and headless Chromium 159.0.8154.6 on Windows with an Intel Core
+i5-13400F and 16 GB of RAM. Each run discarded one warm-up round, then
+rotated the order of the four cases across seven rounds. Each case used
+seven fresh documents and 140 keystrokes per run.
+
+| case | median mount (ms), runs 1 / 2 | p95 typing (ms), runs 1 / 2 |
+| --- | ---: | ---: |
+| Direct mount, standard paragraphs | 30.2 / 29.3 | 33.1 / 33.0 |
+| Angular host, standard paragraphs | 29.3 / 30.3 | 32.9 / 33.1 |
+| Angular host, custom DOM blocks | 29.8 / 30.4 | 33.0 / 33.0 |
+| Angular host, custom Angular blocks | 40.7 / 40.0 | 33.0 / 32.9 |
+
+The [fixture](../tests/render-spike/src/benchmark-fixture.ts) prepares the
+editor before timing. Each document contains 500 lines from `Paragraph 1`
+through `Paragraph 500`. Both custom renderers use the same markup.
+The [benchmark](../tests/render-spike/benchmark.spec.ts) starts at the
+mount button click or the `keydown` timestamp for an `x` appended to the
+first paragraph. It checks the DOM in a requestAnimationFrame callback
+and stops at the next callback, allowing a paint in between. The times
+include frame scheduling. The host difference changed sign across runs.
+Angular blocks took about 10 ms longer to mount than DOM blocks in both runs.
+
+Run these commands in order from the repository root.
+
+```sh
+pnpm exec ng build render-spike --configuration production
+pnpm exec playwright test --config tests/render-spike/benchmark.config.ts --project=chromium
+```
+
 ## December 2026
 
+- Verified the 0.2.0 editor swap behavior with a mounted formatting toolbar.
+  During A → B → A, the injected editor followed the host. While B was active,
+  only A's formatting store updated the fixed signal. The browser test sets
+  the extension stores directly. Formatting, lint, type checks, unit tests,
+  the clean consumer and all 11 Chromium end-to-end tests passed.
 - Aligned all workspace Angular packages at 22.3.2. CI and releases check the
   packed library on the workspace version. Angular updates use
   `pnpm pack:check --min-angular` to verify the declared peer minimum.

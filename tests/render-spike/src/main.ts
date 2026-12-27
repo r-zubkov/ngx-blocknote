@@ -344,24 +344,28 @@ const app =
           providers: [provideClientHydration()],
         }),
       )
-    : new URLSearchParams(location.search).has("editor-host")
-      ? import("./editor-host-fixture").then(({ bootstrapEditorHostFixture }) =>
-          bootstrapEditorHostFixture(),
+    : new URLSearchParams(location.search).has("benchmark")
+      ? import("./benchmark-fixture").then(({ BenchmarkFixture }) =>
+          bootstrapApplication(BenchmarkFixture),
         )
-      : new URLSearchParams(location.search).has("inline-content")
-        ? import("./inline-content-fixture").then(
-            ({ bootstrapInlineContentFixture }) =>
-              bootstrapInlineContentFixture(),
+      : new URLSearchParams(location.search).has("editor-host")
+        ? import("./editor-host-fixture").then(
+            ({ bootstrapEditorHostFixture }) => bootstrapEditorHostFixture(),
           )
-        : new URLSearchParams(location.search).has("style")
-          ? import("./style-fixture").then(({ bootstrapStyleFixture }) =>
-              bootstrapStyleFixture(),
+        : new URLSearchParams(location.search).has("inline-content")
+          ? import("./inline-content-fixture").then(
+              ({ bootstrapInlineContentFixture }) =>
+                bootstrapInlineContentFixture(),
             )
-          : new URLSearchParams(location.search).has("frame")
-            ? import("./frame-fixture").then(({ bootstrapFrameFixture }) =>
-                bootstrapFrameFixture(),
+          : new URLSearchParams(location.search).has("style")
+            ? import("./style-fixture").then(({ bootstrapStyleFixture }) =>
+                bootstrapStyleFixture(),
               )
-            : bootstrapApplication(RenderSpikeRootComponent);
+            : new URLSearchParams(location.search).has("frame")
+              ? import("./frame-fixture").then(({ bootstrapFrameFixture }) =>
+                  bootstrapFrameFixture(),
+                )
+              : bootstrapApplication(RenderSpikeRootComponent);
 
 app.catch((error: unknown) => {
   console.error(error);

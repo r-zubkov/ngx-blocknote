@@ -13,14 +13,16 @@ checks passed, failed or remain unverified.
 
 ## Next steps
 
-1. Keep a toolbar mounted while switching editors. Capture how
-   `injectBlockNoteEditor()` follows the host while
-   [toBlockNoteSignal](../src/to-block-note-signal.ts) stays subscribed to
-   the original store until its injector is destroyed.
-2. Before changing signals or rendering, measure mount time and typing latency
-   on `0.2.0` with 500 blocks. Compare equivalent DOM and Angular blocks in
-   the same host. Measure host overhead separately using standard blocks
-   with and without the host.
+- [x] Verify the behavior of 0.2.0 with a [mounted toolbar](../tests/render-spike/editor-host.spec.ts)
+  during A → B → A. While B is active, `injectBlockNoteEditor()` returns B
+  and [toBlockNoteSignal](../src/to-block-note-signal.ts) still responds to
+  A's formatting store. The [store tests](../tests/browser/store-signal.spec.ts)
+  verify cleanup on injector destruction.
+- [x] Record the [0.2.0 baseline](DEVELOPMENT_LOG.md#performance-baseline-for-020)
+  for 500 blocks. Compare DOM and Angular blocks in the same host and
+  standard paragraphs with and without the host.
+- [ ] Add opt-in store switching and verify the subscription lifecycle in
+  [the 0.3.0 milestone](#030--reactive-api).
 
 ## Before 1.0.0
 

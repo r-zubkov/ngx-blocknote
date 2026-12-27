@@ -51,6 +51,28 @@ test("resolves the nearest editor and follows its input on swap", async ({
   await expect(inner).toHaveText("nested");
 });
 
+test("a mounted toolbar follows the editor but keeps its fixed store", async ({
+  page,
+}) => {
+  await page.goto("/?editor-host&toolbar");
+  const toolbar = page.getByRole("toolbar", { name: "Formatting" });
+  await expect(toolbar).toHaveText("original: false");
+  const initialToolbar = await toolbar.elementHandle();
+
+  await page.getByRole("button", { name: "Use alternate" }).click();
+  await expect(toolbar).toHaveText("alternate: false");
+  await page.getByRole("button", { name: "Show alternate formatting" }).click();
+  await expect(toolbar).toHaveText("alternate: false");
+  await page.getByRole("button", { name: "Show original formatting" }).click();
+  await expect(toolbar).toHaveText("alternate: true");
+
+  await page.getByRole("button", { name: "Use original" }).click();
+  await expect(toolbar).toHaveText("original: true");
+  expect(await initialToolbar.evaluate((element) => element.isConnected)).toBe(
+    true,
+  );
+});
+
 test("emits editor events and unsubscribes on swap and destroy", async ({
   page,
 }) => {
