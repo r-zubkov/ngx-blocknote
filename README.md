@@ -1,27 +1,24 @@
 # ngx-blocknote
 
-**Angular 22 adapter for the BlockNote editor engine**
+**Angular 22+ adapter for the BlockNote editor engine**
 
-`@r-zubkov/ngx-blocknote` is the core Angular adapter for `@blocknote/core`.
-It mounts the editor in Angular. For ready-made toolbars and menus, use
-[`@r-zubkov/ngx-blocknote-taiga-ui`][taiga-ui-repo] with the adapter.
+Integrate BlockNote into your Angular application with support for signals and
+custom renderers. Add a UI package for toolbars, menus, and other editor
+controls, or build your own.
 
-[Quick start](#quick-start) · [UI implementations](#ui-implementations) ·
+[Quick start](#quick-start) · [UI packages](#ui-packages) ·
 [Compatibility](#compatibility) · [Usage guide](docs/usage.md) ·
 [Development](#development)
 
-## UI implementations
+## UI packages
 
-- **Use ready-made controls.** [`@r-zubkov/ngx-blocknote-taiga-ui`][taiga-ui-repo]
-  provides a formatting toolbar, slash menu, block insertion menu, and link
-  editing. Follow the [quick start][taiga-ui-start] to set up the editor with
-  these controls.
-- **Build custom controls.** The [UI guide](docs/ui-implementation.md) shows
-  how to connect your own Angular components to the editor.
+- **[Taiga UI][taiga-ui-repo]** provides a formatting toolbar, slash menu,
+  block insertion menu, link editing, and more.
+
+You can also build your own editor controls with Angular components and the UI
+library of your choice. See the [UI guide](docs/ui-implementation.md).
 
 ## Quick start
-
-This example mounts the editor without toolbars or menus.
 
 ### Install
 
@@ -151,4 +148,3 @@ Report bugs or request features in [GitHub Issues](https://github.com/r-zubkov/n
 [MPL-2.0](LICENSE) · [BlockNote attribution](NOTICE) · [Changelog](CHANGELOG.md)
 
 [taiga-ui-repo]: https://github.com/r-zubkov/ngx-blocknote-taiga-ui
-[taiga-ui-start]: https://github.com/r-zubkov/ngx-blocknote-taiga-ui#quick-start
