@@ -14,21 +14,16 @@
 
 ## 0.2.0 (2026-12-21)
 
-- Builds the package with Angular 22.3.2. Angular upgrades verify the declared
-  minimum of Angular 22.0.0 in a clean consumer.
+- Bumped the `@angular/compiler-cli` version to `22.3.2`.
 
 ## 0.1.12 (2026-12-20)
 
-- **Breaking change.** The Angular peer range is `^22.0.0` for both
-  `@angular/core` and `@angular/common`. Version `0.1.11` was the last release
-  to declare `>=22.0.0` without an upper bound.
-- Uses Angular 22.0.0 for partial compilation and verifies the packed adapter
-  with the minimum and latest stable Angular 22 versions.
+- Limited the `@angular/core` and `@angular/common` peer ranges to Angular 22.
+- Switched partial compilation to Angular `22.0.0`.
 
 ## 0.1.11 (2026-12-20)
 
-- **Breaking change.** Requires BlockNote core `>=0.58.0 <0.59.0`. Applications
-  on BlockNote 0.57.x need to upgrade BlockNote core to use this adapter release.
+- Bumped the `@blocknote/core` version to `0.58.0`.
 
 ## 0.1.10 (2026-12-16)
 
@@ -85,8 +80,7 @@
 
 ## 0.1.3 (2026-12-04)
 
-- Removes the adapter's RxJS peer dependency. Angular defines the RxJS
-  requirement for the application.
+- Removed `rxjs` from `peerDependencies`.
 - Lists the Angular and BlockNote peer ranges in the README compatibility table.
 - Adds npm search keywords for Angular and BlockNote editor integrations.
 
@@ -100,7 +94,7 @@
 
 ## 0.1.1 (2026-12-04)
 
-- Lowers the minimum Angular version to 22.0.0 and removes the upper bound
+- Lowered the minimum Angular version to `22.0.0` and removed the upper bound
   from the Angular peer dependency range.
 
 ## 0.1.0 (2026-12-04)

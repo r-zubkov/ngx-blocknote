@@ -29,6 +29,8 @@
 - Keep one row for the current package version in the README compatibility
   table. Use lowercase headers and show the Angular and BlockNote peer ranges
   from `package.json`. Record release-specific support changes in `CHANGELOG.md`.
+- Follow the [changelog and release notes rules](.codex-context/MAINTENANCE.md#changelog-and-release-notes)
+  when editing `CHANGELOG.md`, writing release notes or drafting PR descriptions.
 - Keep `npm install @r-zubkov/ngx-blocknote` as the quick-start install command
   and preserve the link to the optional local build instructions.
 

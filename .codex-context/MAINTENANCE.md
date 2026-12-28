@@ -1,5 +1,58 @@
 # Maintenance
 
+## Changelog and release notes
+
+Apply these rules to every changelog edit, dependency update, release note
+and PR description. Omit **Breaking change** by default. Use it only when
+a confirmed incompatibility in the adapter's public API, configuration,
+data format or documented behavior forces existing users to change their
+code, settings or usage.
+
+For version increases in changelogs and release notes, including updates
+to `peerDependencies`, use this exact wording.
+
+```markdown
+- Bumped the `<package>` version to `<version>`.
+```
+
+Example for BlockNote core
+
+- Bumped the `@blocknote/core` version to `0.58.0`.
+
+Use the package name and exact new version without range operators such as
+`^` or `~`. For a peer minimum increase, use the new minimum. Do not use
+“Requires”, “Raised the minimum supported version” and similar wording.
+Omit compatibility commentary and transitive dependency details. Describe
+other changes, such as a new upper bound or a removed peer, briefly in the
+past tense. Use “Bumped” only for an actual increase.
+
+Never name or imply a last compatible adapter release. Major dependency
+upgrades, higher minimums, peer range changes and dropped version support
+do not justify the label on their own. Neither do package manager conflicts
+with older versions or edits to `package.json` or a lockfile. If existing
+code, settings and data still work as documented with the required
+dependencies, omit the label.
+
+Internal adaptations, refactoring, private API changes and the adapter's
+version number are insufficient grounds. Never infer a break from past
+changelog entries, previous releases or another project's wording, including
+an upstream **Breaking change** notice.
+
+Before using the label, answer all five questions.
+
+1. Which previously supported public contract changed?
+2. Which existing code, configuration or workflow fails?
+3. Does it still fail with the required dependencies installed?
+4. What confirms the incompatibility? Compare public APIs, types or
+   documentation, or provide a reproducible example.
+5. What must users change to migrate? Is a replacement available?
+
+If the incompatibility is unconfirmed, omit the label. Never speculate about
+impact or migration. For a confirmed break, label a separate bullet describing
+the change, its impact and how to migrate. Say explicitly if no replacement
+exists. If the release also updates a dependency, give it a separate bullet
+without the label.
+
 ## Update Angular or BlockNote
 
 Use `Update Angular [version]` or `Update BlockNote [version]` in Codex. Start
@@ -21,8 +74,9 @@ together.
 4. Report actual resolved versions, migrations and skipped steps, check results,
    and any remaining blockers. Record significant compatibility work in the
    [development log](DEVELOPMENT_LOG.md) and consumer-facing changes in
-   [CHANGELOG.md](../CHANGELOG.md). Dependency changes can be reviewed and
-   merged independently of publication.
+   [CHANGELOG.md](../CHANGELOG.md) following the
+   [changelog and release notes rules](#changelog-and-release-notes).
+   Dependency changes can be reviewed and merged independently of publication.
 
 ### Angular
 
@@ -50,8 +104,9 @@ for example `^22.0.0 || ^23.0.0`.
    from a general regression or environment failure. For confirmed version
    incompatibility, use `pnpm pack:check <angular-version>` to find the earliest
    compatible stable release. Raise both peer minima to that version, update
-   the README, and rerun `pnpm pack:check --min-angular`. Record the breaking
-   support change in the changelog and name the last compatible adapter release.
+   the README, and rerun `pnpm pack:check --min-angular`. Follow the
+   [changelog and release notes rules](#changelog-and-release-notes) for
+   both Angular peer version increases.
 
 Angular's upstream guidance requires the consumer to use an Angular version at
 least as recent as the library's build version. The minimum-version check
@@ -112,11 +167,17 @@ its selected npm tag. The other tag keeps its previous version.
    [CHANGELOG.md](../CHANGELOG.md) with a matching dated heading and release
    notes. Update the version in the README compatibility table and local
    tarball install example. Keep the npm registry install command versionless.
-3. Run the relevant quality checks and `pnpm pack:check`. The latter builds and
+3. Recheck every entry for the current release against the
+   [changelog and release notes rules](#changelog-and-release-notes), including
+   earlier drafts and text copied from templates. Compare the entries with
+   the actual changes since the relevant published version. Correct unsupported
+   labels and add any missing confirmed breaks before handoff. GitHub uses
+   this section as the release description.
+4. Run the relevant quality checks and `pnpm pack:check`. The latter builds and
    inspects the tarball, compiles the consumer examples with the workspace
    Angular version, and runs Chromium, Firefox, and WebKit. Install browsers if
    needed with `pnpm exec playwright install chromium firefox webkit`.
-4. Hand off the package name, candidate version, tag, release notes, check
+5. Hand off the package name, candidate version, tag, release notes, check
    results, and blockers. The maintainer puts the reviewed candidate on
    `main` and runs **Publish to npm** in GitHub Actions.
 

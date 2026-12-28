@@ -81,8 +81,10 @@ checks passed, failed or remain unverified.
 ## Production readiness for 1.0.0
 
 - [ ] Compare public exports and custom schema inference with the previous
-      release. Document migration from 0.x, breaking changes and how dropping
-      support for an Angular or BlockNote version affects adapter versioning.
+      release. Document any required migration from 0.x following the
+      [changelog and release notes rules](MAINTENANCE.md#changelog-and-release-notes).
+      Separately document how changes in Angular or BlockNote support affect
+      adapter versioning.
 - [ ] Pass the [repository checks](../AGENTS.md#verification). Verify the
       [supported peer versions](MAINTENANCE.md#verification), Node import,
       SSR and all shipped integrations in a clean consumer.
