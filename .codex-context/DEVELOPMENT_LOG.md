@@ -6,21 +6,28 @@ accumulate, group older work by release or milestone.
 
 ## Reactive API for 0.3.0
 
-- Added a getter overload to `toBlockNoteSignal`. Reads select the current
-  store's state immediately. An Angular effect moves the subscription and
-  releases it on destruction. A missing store yields `undefined`.
+- `b00449f` changed the packed consumer check to compare the adapter's direct,
+  optional, and peer dependencies with the source manifest. It also clarified
+  the README and narrowed the roadmap checks to the adapter.
+- `e835eeb` added the reactive store overload, updated both guides, and
+  covered store switching in browser tests and consumer type checks.
+  Reads select the current store's state immediately. An Angular effect moves
+  the subscription and releases it on destruction. A missing store yields
+  `undefined`.
 - Verified A → B → A with a mounted toolbar and equal initial values.
   The store tests cover listener counts, missing stores and equality.
   Formatting, lint, type checks, `pnpm test` and all 11 Chromium end-to-end
   tests passed.
-- `pnpm pack:check` built the documentation examples and passed four Chromium
-  tests and one WebKit test. Firefox crashed on tab creation in both runs.
+- [CI run 52187437761](https://github.com/r-zubkov/ngx-blocknote/actions/runs/52187437761)
+  passed `pnpm pack:check` on Ubuntu 24.04 for `b00449f`, including the
+  Firefox editing test. On Windows, Firefox crashed when opening a tab.
   A standalone Playwright launch reproduced the crash on an empty page.
-  The Firefox check remains open.
 
 ## Performance baseline for 0.2.0
 
-On December 27, 2026, two production runs used Angular 22.3.2, BlockNote
+`4e71db3` added the benchmark and a browser test for the fixed store
+subscription during editor swaps. On December 27, 2026, two production
+runs used Angular 22.3.2, BlockNote
 0.58.0 and headless Chromium 159.0.8154.6 on Windows with an Intel Core
 i5-13400F and 16 GB of RAM. Each run discarded one warm-up round, then
 rotated the order of the four cases across seven rounds. Each case used
@@ -57,6 +64,14 @@ pnpm exec playwright test --config tests/render-spike/benchmark.config.ts --proj
   only A's formatting store updated the fixed signal. The browser test sets
   the extension stores directly. Formatting, lint, type checks, unit tests,
   the clean consumer and all 11 Chromium end-to-end tests passed.
+- `c457cd7` and `e949a3b` clarified the adapter's role and the options for
+  adding editor controls in the README.
+- `7ee0b6c` expanded the UI guide with editor switching and document-specific
+  actions. The BlockNote update procedure now checks examples, API signatures
+  and versioned source links.
+- `6a2a403` and `564b064` established the roadmap and 1.0 readiness criteria.
+  The plan prioritizes reactive store switching, performance and reliability,
+  then Angular Forms.
 - Aligned all workspace Angular packages at 22.3.2. CI and releases check the
   packed library on the workspace version. Angular updates use
   `pnpm pack:check --min-angular` to verify the declared peer minimum.

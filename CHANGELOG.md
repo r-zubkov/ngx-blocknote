@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.0 (2026-12-28)
+
+- `toBlockNoteSignal()` now accepts an Angular signal or a getter that returns
+  the active BlockNote store. Controls can stay mounted when the editor changes.
+  The first read after a switch uses the new store's current state. If the
+  extension is missing, the signal returns `undefined`. Passing a store
+  directly still creates a fixed subscription.
+- Adds an editor-switching example to the UI guide and explains how to keep
+  popups, link edits, and uploads tied to the correct document.
+- Clarifies how to add editor controls from a UI package or build them with
+  Angular components.
+
 ## 0.2.0 (2026-12-21)
 
 - Builds the package with Angular 22.3.2. Angular upgrades verify the declared

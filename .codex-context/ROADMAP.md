@@ -23,8 +23,8 @@ checks passed, failed or remain unverified.
   standard paragraphs with and without the host.
 - [x] Add opt-in store switching and verify the subscription lifecycle in
   [the 0.3.0 milestone](#030--reactive-api).
-- [ ] Resolve the Firefox startup failure and rerun `pnpm pack:check` before
-  preparing the 0.3.0 release.
+- [x] Verify `pnpm pack:check` on Ubuntu after the local Firefox startup
+  failure. [CI passed](https://github.com/r-zubkov/ngx-blocknote/actions/runs/52187437761).
 
 ## Before 1.0.0
 
