@@ -219,6 +219,10 @@ subscription together.
   For a popup outside the editor, call
   `editor.registerPortalElement(element)` so BlockNote recognizes it. Call
   `editor.unregisterPortalElement(element)` when the popup is removed.
+- **Focus.** Moving focus from the text into a link form emits
+  `(focusChange)` with `focused: false`, even for a registered popup.
+  To close the form only when focus leaves both the content and the editor UI,
+  use `editor.onFocusChange(callback, { includeEditorUI: true })`.
 - **Cleanup.** Capture the editor when registering listeners, menu triggers,
   and popups. Release them on that editor. Use the effect's `onCleanup` for
   bindings that change with the editor and `DestroyRef.onDestroy()` for

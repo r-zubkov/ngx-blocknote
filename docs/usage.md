@@ -26,7 +26,7 @@ and the Angular helpers from `@r-zubkov/ngx-blocknote`.
 | `[editable]`        | Toggles editing. Omitting it or passing `undefined` leaves the editor’s current setting in effect.    |
 | `(contentChange)`   | Emits `NgxBlockNoteChangeEvent` with the editor and `getChanges()` for the transaction.               |
 | `(selectionChange)` | Emits `NgxBlockNoteSelectionChangeEvent` with the editor.                                             |
-| `(focusChange)`     | Emits `NgxBlockNoteFocusChangeEvent` with the editor, `focused`, and the DOM event.                   |
+| `(focusChange)`     | Emits `NgxBlockNoteFocusChangeEvent` with the editor, `focused`, and the content area’s focus event.  |
 
 Read the document through `editor.document` and update it with BlockNote’s
 editor methods. All three event types preserve your block, inline content, and
@@ -125,6 +125,7 @@ bootstrapApplication(AppComponent).catch((error: unknown) => {
 
 Save `editor.document` as BlockNote JSON on `(contentChange)`. Pass the saved
 blocks to `initialContent` when creating the editor, using the same schema.
+For a blank document, omit `initialContent`. BlockNote rejects an empty array.
 
 Replace `src/main.ts` in the browser quick start with this example. Type in the
 editor and reload the page to see the saved text.
@@ -163,16 +164,22 @@ class AppComponent {
 bootstrapApplication(AppComponent).catch(console.error);
 ```
 
-To load different blocks into an existing editor, call
-`editor.replaceBlocks(editor.document, blocks)`. For storage and export formats,
-see [BlockNote’s format guide](https://www.blocknotejs.org/docs/foundations/supported-formats).
+To replace the current document’s contents, call
+`editor.replaceBlocks(editor.document, blocks)`. This triggers `(contentChange)`
+on the mounted editor, so the example above saves the replacement. Undo can
+restore the previous contents. To keep independent undo histories,
+[switch editor instances](ui-implementation.md#switch-between-editors).
+
+For storage and export formats, see [BlockNote’s format guide](https://www.blocknotejs.org/docs/foundations/supported-formats).
 
 ## Custom renderers
 
 Register Angular-backed specs with `BlockNoteSchema.create()`. Each factory
 takes a standalone component and the `EnvironmentInjector` that should provide
 its dependencies. Declare a required `context` input with the corresponding
-context type.
+context type. Inside a renderer, read the editor from `context().editor`.
+Angular creates these components separately from the host, so
+`injectBlockNoteEditor()` cannot resolve the host through the renderer’s injector.
 
 | Render                              | Factory                          | Context                       | Register in          |
 | ----------------------------------- | -------------------------------- | ----------------------------- | -------------------- |
@@ -183,8 +190,8 @@ context type.
 
 When a renderer needs a content slot, provide a stable, empty
 `data-content-dom` descendant or return it from `findContentDOM`. BlockNote
-manages the contents of that element. See [HTML import and export](#html-import-and-export)
-for serialization hooks.
+manages the contents of that element. Keep the slot in the DOM even when
+an `@if` hides the renderer’s controls.
 
 ### Custom blocks
 
@@ -260,9 +267,23 @@ bootstrapApplication(AppComponent).catch(console.error);
 ### Inline content
 
 Use `content: "none"` for atomic inline components that render from props, such
-as a mention. Use a content slot for `plain` or `styled` inline content. Narrow
-`context().renderMode` to `live` before calling `updateInlineContent`. See the
-`Mention` component in the [combined example](#example-with-a-custom-schema).
+as a mention. Use a content slot for `plain` or `styled` inline content.
+
+`updateInlineContent()` replaces the entire inline element. To change one prop
+and preserve any editable text and other props, copy the current element.
+For example, add this method to `Mention` in the [combined example](#example-with-a-custom-schema).
+
+```ts
+rename(label: string): void {
+  const current = this.context();
+  if (current.renderMode === "live" && current.editor.isEditable) {
+    current.updateInlineContent({
+      ...current.inlineContent,
+      props: { ...current.inlineContent.props, label },
+    });
+  }
+}
+```
 
 ### Text styles
 
@@ -282,11 +303,15 @@ on frame controls outside the slot.
 
 ### HTML import and export
 
-Supply `parse` and `toExternalHTML` to recognize imported markup and control
-export. The default export uses an Angular snapshot and releases the view
-immediately. A custom block export can supply `childrenDOM` to keep nested
-blocks inside the markup. Use `editor.blocksToFullHTML()` when round-tripping
-the complete block structure.
+Use `editor.blocksToFullHTML()` to preserve the block structure for reimport
+with `editor.tryParseHTMLToBlocks()`. For HTML intended for other applications,
+use `editor.blocksToHTMLLossy()`. Supply `toExternalHTML` to customize that
+markup and `parse` to recognize it on import. A custom block export can supply
+`childrenDOM` to keep nested blocks inside the markup.
+
+By default, the adapter takes a snapshot of the Angular component and releases
+the view immediately. Wrap editing controls in
+`@if (context().renderMode === "live")` to keep them out of the exported HTML.
 
 ### Example with a custom schema
 
